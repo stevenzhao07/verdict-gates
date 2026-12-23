@@ -97,9 +97,13 @@ def check(p, disabled=()):
              "host_limitation_is_not_run_or_inconclusive_with_the_original_output_preserved")
 
         # E6 our own run is not independent reproduction
-        rule("self", (r.get("independence") == "self")
-             and (r.get("reproduction") in ("E3", "E4")),
+        # E6 the omitted case is the dangerous one: leaving the column out used to escape the
+        # rule, so an undeclared run is now treated as ours rather than as unspecified.
+        rule("self", (r.get("reproduction") in ("E3", "E4"))
+             and (r.get("independence") != "third_party"),
              "independent_reproduction_cannot_be_claimed_from_a_self_run")
+        rule("whodeclared", (r.get("independence") not in ("self", "third_party")),
+             "whodeclared_every_row_must_declare_who_ran_it")
 
         # E8 one table, one revision
         rule("pin", (r.get("source_revision") or "") != (p.get("revision") or ""),
@@ -171,6 +175,9 @@ CASES = [
     ("E6 our own run counted as independent", pack(rows=[
         row(independence="self", reproduction="E3"),
     ]), "self"),
+    ("E6b independence not declared at all", pack(rows=[
+        row(reproduction="E0", independence=None),
+    ]), "whodeclared"),
     ("E7 the pack claims endorsement", pack(claims_endorsement=True), "endorse"),
     ("E7b a cited link does not resolve", pack(links=[
         {"url": "https://github.com/stevenzhao07/uibc-core/pull/169", "status": 404},
