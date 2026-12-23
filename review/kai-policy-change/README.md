@@ -62,7 +62,21 @@ the record (state the ordering); which one is a design decision, and it is his.
 Standard library only, no account. Exit status is 0 only when every claim in this file holds on the bytes
 that were measured; otherwise it exits 1 and says which claim failed.
 
-`PROBE-OUTPUT.txt` is the transcript of the run recorded here.
+**One correction, made after the first version of this file was sent out.** An earlier letter said
+this probe runs "no network". That is false, and the false version was ours:
+
+* the default mode fetches his file from the gist, so it needs network;
+* `--offline` needs `policy_change.py` beside the probe, and **we do not redistribute his file** —
+  it is his artefact, not ours to ship. Without it, `--offline` exits 2 and prints the pinned digest
+  it was expecting, which is the useful outcome: stop, and fetch the exact bytes.
+
+So: one script, one file of his that you fetch yourself, no third-party packages. If the digest of
+the file you fetched does not match the pin, the probe says `DIFFERS from pin` and refuses to
+conclude — that refusal is the point, not an inconvenience.
+
+`PROBE-OUTPUT.txt` is the transcript of the run recorded here, so the finding is inspectable without
+running anything at all.
+
 
 ## What this file does not claim
 
