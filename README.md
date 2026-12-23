@@ -1,5 +1,9 @@
 # Verdict gates
 
+New here: `TRY-IT.md` (three doors, five minutes). How the gates get built from other
+people's objections: `PLAYBOOK.md`. The objections themselves, each one run: 
+`python review/objections/run_objections.py`.
+
 Thirty-one gates over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
