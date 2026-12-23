@@ -1,0 +1,62 @@
+01   ok     the shipped package, untouched
+02   ok     a package with its tree and chain appended
+03   ok     a package with extended evidence appended
+04   ok     a package with a checkpoint appended
+05   ok     a package with one more declared evidence fi
+06   ok     a package sealed with Ed25519
+07   ok     flip one byte in evidence
+08   ok     truncate one evidence file
+09   ok     delete one evidence file
+10   ok     edit the evidence root
+11   ok     add an undeclared file
+12   ok     duplicate a JSON member name
+13   ok     impossible calendar date
+14   ok     mismatch agent identity
+15   ok     drop the tail entry and file
+16   ok     deregister an entry, keep the file
+17   ok     tamper the seal
+18   ok     replace merkle root
+19   ok     inflate merkle size
+20   ok     corrupt one inclusion proof
+21   ok     swap a proof index
+22   ok     edit a receipt body
+23   ok     claim a genesis predecessor
+24   ok     strip base64 padding
+25   ok     put a stray character in base64
+26   ok     corrupt an anchor inclusion proof
+27   ok     make a leaf hash a non-digest
+28   ok     date an anchor 30 February
+29   ok     anchor to a root we cannot recompute
+30   ok     edit a policy artefact
+31   ok     point a policy digest at nothing
+32   ok     rewrite index metadata, content untouched
+33   ok     drop engine_build from the closure
+34   ok     truncate the lifecycle log
+35   ok     declare a closure digest that is not a diges
+36   ok     flip one bit in an Ed25519 signature
+37   ok     swap the bytes of two evidence files
+38   ok     append one newline to an evidence file
+39   ok     give two entries the same evidence_id
+40   ok     set an evidence date to November 31
+41   ok     write a timestamp without the Z form
+42   ok     declare an evidence file that does not exist
+43   ok     let an index path leave the evidence tree
+44   ok     count one file fewer than declared
+45   ok     change the agent id in identity.json only
+46   ok     record a lifecycle event before creation
+47   ok     upper-case one stored hash
+48   ok     truncate one stored hash to 16 characters
+49   ok     declare the same file twice
+50   ok     truncate an evidence file to zero bytes
+51   ok     flip one byte in the second evidence file
+52   ok     truncate the second evidence file
+53   ok     set the second entry to February 30
+54   ok     truncate the second stored hash to 40 charac
+55   ok     shift every Merkle proof index by one
+56   ok     cut one Merkle proof step
+57   ok     zero the back-link of the second receipt
+58   ok     swap the order of the receipt chain
+
+strict 58/58   refused 52/58
+
+[exit 0]
