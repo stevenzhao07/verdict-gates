@@ -1,6 +1,6 @@
 # Verdict gates
 
-Twenty-four checks over a small set of agent-evidence drafts. No login, no network, no
+Twenty-five checks over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
@@ -13,7 +13,7 @@ crosswalk between this work and a four-value receiver adjudication, the separati
 verdict into four axes, the three-place predicate behind "too late", and closure basis with
 restore witness.
 
-Eleven of the gates are new and were written after correspondents found defects in the
+Twelve of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -89,6 +89,14 @@ rules they check:
   scheme must not ask it to detect loss. Release must depend on a value the restore cannot
   produce, and a clean-history claim made from a store that could have been erased is
   NOT_EVALUABLE rather than evidence. Nine checks, four mutants, four killed.
+* `quant/gate_redteam_round3.py` — the attacks that follow from accepting today's two new
+  clauses and satisfying them cheaply: we sign the counterparty's observation with a key we
+  hold; we choose after the fact which attempt it belongs to; the "common clock basis" is ours;
+  we ask only after the withdrawal arrived; two observations contradict and the convenient one
+  is recorded; the value outside the restore is one we can mint, or one we reuse; the clean
+  history is read after a restore we performed; the sequence expectation is nominal and never
+  updated, so it can never fail. The tenth is aimed at our own position: NOT_EVALUABLE forever,
+  presented as caution rather than as paralysis. Thirteen checks, ten mutants, ten killed.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
