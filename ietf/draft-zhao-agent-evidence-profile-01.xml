@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp "&#160;">
+]>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" docName="draft-zhao-agent-evidence-profile-01" category="info" ipr="trust200902" submissionType="IETF" xml:lang="en" version="3" tocInclude="true">
+  <front>
+    <title abbrev="Agent Evidence Profile">An Evidence Profile for Agent Verification Packages</title>
+    <seriesInfo name="Internet-Draft" value="draft-zhao-agent-evidence-profile-01"/>
+    <author fullname="Xinghua Zhao" initials="X." surname="Zhao">
+      <organization>SynomosAI</organization>
+      <address>
+        <postal>
+          <city>Beijing</city>
+          <country>CN</country>
+        </postal>
+        <email>zhaoxinghua07@126.com</email>
+        <uri>https://orcid.org/0009-0001-0512-1237</uri>
+      </address>
+    </author>
+    <date year="2026" month="December" day="23"/>
+    <area>Security</area>
+    <abstract>
+      <t>Evidence about agent behaviour arrives as a directory of files and a
+      sentence that says the checks passed. The sentence does not say who ran the
+      checks, against which bytes, or under what independence, and it is routinely
+      read as stronger than it is. Two failures follow: a self-run result is cited as
+      third-party verification, and a file that nobody listed is assumed to have been
+      examined.</t>
+      <t>This document defines a package layout that carries the missing facts as
+      data: a sealed manifest that enumerates every artefact, a per-entry level label,
+      a declared examiner relation, the command and input digests needed to reproduce
+      each entry, a negative control for any claim that a gate passes, and a
+      machine-readable non-claims block. Four rules forbid level inflation, including
+      the case where prose, a repository name, or a badge is used to raise a level.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="intro">
+      <name>Introduction</name>
+      <t>A verification package is what a third party actually receives: often a zip
+      file, a directory, or a link to one, together with a short description. The
+      description is prose. It says the checks passed. It does not say who executed
+      them.</t>
+      <t>That missing clause has consequences that are not hypothetical. An operator
+      runs its own gate, reports "ALL GREEN", and the report is quoted downstream as
+      independent validation. A package is assembled from a working directory and one
+      file is left out; the reader assumes the omission was examined and passed. A
+      consumer sees a badge in a repository and raises the level of a claim without
+      examining anything.</t>
+      <t>Each of these is a labelling problem, not a cryptographic one. The underlying
+      record may be perfectly verifiable; what is wrong is the claim about who checked
+      it. This document therefore does not add signatures. It adds a place to put the
+      facts that a reader needs in order to interpret a signature correctly, and rules
+      that cap a level when those facts are missing.</t>
+      <t>The profile is designed to be consumed by the record formats described in the
+      companion documents: a package carries verdict records, point-in-time results,
+      lifecycle closure records, and state comparisons, and it states the level of
+      each.</t>
+    </section>
+
+    <section anchor="conventions">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+      "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+      "OPTIONAL" in this document are to be interpreted as described in BCP 14
+      <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they
+      appear in all capitals, as shown here.</t>
+      <dl newline="false" spacing="normal">
+        <dt>Package:</dt>
+        <dd>A set of artefacts presented together for evaluation, with one sealed
+        manifest.</dd>
+        <dt>Entry:</dt>
+        <dd>One artefact in the manifest, with its own level label and examiner
+        relation.</dd>
+        <dt>Level:</dt>
+        <dd>One of <tt>SELF_RUN</tt>, <tt>PEER_RUN</tt>,
+        <tt>THIRD_PARTY_ATTESTED</tt>, <tt>NOT_RUN</tt>.</dd>
+        <dt>Examiner relation:</dt>
+        <dd>Whether the party that produced the entry is the operator of the subject
+        system (<tt>operator</tt>) or not (<tt>unrelated</tt>).</dd>
+        <dt>Subject digest:</dt>
+        <dd>The digest of the thing being evaluated, named once for the package.</dd>
+      </dl>
+    </section>
+
+    <section anchor="layout">
+      <name>Package Layout</name>
+      <t>A conforming package contains a manifest with the members in
+      <xref target="tab-manifest"/>, and the manifest is sealed by a digest of its
+      own.</t>
+      <table anchor="tab-manifest">
+        <name>Manifest members</name>
+        <thead>
+          <tr><th align="left">Member</th><th align="left">Type</th><th align="left">Requirement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left"><tt>package_id</tt></td><td align="left">string</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>subject</tt></td><td align="left">digest</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>entries</tt></td><td align="left">array</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>non_claims</tt></td><td align="left">array</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>produced_at</tt></td><td align="left">date-time</td><td align="left">SHOULD</td></tr>
+        </tbody>
+      </table>
+      <t>Each entry carries the members in <xref target="tab-entry"/>.</t>
+      <table anchor="tab-entry">
+        <name>Entry members</name>
+        <thead>
+          <tr><th align="left">Member</th><th align="left">Type</th><th align="left">Requirement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left"><tt>path</tt></td><td align="left">string</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>sha256</tt></td><td align="left">digest</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>kind</tt></td><td align="left">enum</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>level</tt></td><td align="left">enum</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>examiner</tt></td><td align="left">string</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>examiner_relation</tt></td><td align="left">enum</td><td align="left">SHOULD</td></tr>
+          <tr><td align="left"><tt>command</tt></td><td align="left">string</td><td align="left">CONDITIONAL</td></tr>
+          <tr><td align="left"><tt>inputs</tt></td><td align="left">array of digests</td><td align="left">CONDITIONAL</td></tr>
+        </tbody>
+      </table>
+      <t><tt>kind</tt> distinguishes at least a verdict record, a log excerpt, a
+      receipt, and a vector set or fixture. <tt>command</tt> and <tt>inputs</tt> are
+      REQUIRED when the level is <tt>PEER_RUN</tt> or higher.</t>
+      <t>The manifest MUST be sealed such that any change to an entry changes the
+      seal. Where the package's own record is committed to a transparency service, the
+      seal is that commitment; where there is none, the seal is a digest carried in
+      the record described by the companion document on conformance verdict
+      records.</t>
+    </section>
+
+    <section anchor="rules">
+      <name>Rules Against Level Inflation</name>
+      <t>Five rules apply, in order. Counts, not scores: no rule here produces a
+      composite number, and there is no aggregate "package score".</t>
+      <section anchor="e1">
+        <name>E1, enumeration</name>
+        <t>Every artefact in the package MUST appear in <tt>entries</tt>. A file
+        present in the package but absent from the manifest MUST be reported as
+        <tt>UNVERIFIED_EXTRA</tt> and MUST NOT be treated as examined, whether or not
+        it looks like supporting evidence.</t>
+      </section>
+      <section anchor="e2">
+        <name>E2, level is per entry</name>
+        <t>There is no package-level level. If a summary level is reported at all, it
+        MUST be the minimum over entries, never the maximum, and the entries that set
+        the minimum MUST be named.</t>
+      </section>
+      <section anchor="e3">
+        <name>E3, relation must be declared</name>
+        <t><tt>examiner_relation</tt> is required for any level above
+        <tt>SELF_RUN</tt>. If it is absent, or declared <tt>operator</tt>, the entry's
+        level is capped at <tt>SELF_RUN</tt> regardless of who is named in
+        <tt>examiner</tt>. A stated name is not a relation.</t>
+      </section>
+      <section anchor="e4">
+        <name>E4, no inference upgrade</name>
+        <t>A consumer MUST NOT raise a level on the basis of prose, a repository
+        name, an organisation name, a badge, a commit signature, or the fact that a
+        document was published. A level is raised only by a new declaration from the
+        examiner, carrying that examiner's own signature. The presence of a published
+        document proves publication, not examination.</t>
+      </section>
+      <section anchor="e5">
+        <name>E5, negative control</name>
+        <t>An entry that asserts a gate or check passes MUST include, within the same
+        package, at least one input that makes that gate fail, and MUST report the
+        failing outcome. Without it the entry's level is capped at <tt>SELF_RUN</tt>.
+        The reason is narrow: a check that has never been observed to fail is
+        indistinguishable from a check that cannot fail.</t>
+      </section>
+      <section anchor="e6">
+        <name>E6, non-claims</name>
+        <t><tt>non_claims</tt> MUST be present and machine-readable. An empty array is
+        permitted only when the package genuinely claims nothing beyond what its
+        entries state. Absence of the member is a structural failure, not an empty
+        claim.</t>
+      </section>
+    </section>
+
+    <section anchor="example">
+      <name>Worked Example</name>
+      <t>A package assembled for one agent action might contain five entries: a
+      verdict record, a point-in-time result for the interval before the anchor, a
+      lifecycle closure record, a state comparison, and the vector set that exercises
+      the four comparison rules.</t>
+      <t>If all five were produced by the operator, every entry is
+      <tt>SELF_RUN</tt>, the summary level is <tt>SELF_RUN</tt>, and the non-claims
+      block states that no unrelated party has reproduced any entry. That package is
+      still useful: it is reproducible, and a reader can run it. What it cannot do is
+      support the sentence "independently verified", and <xref target="e4"/> exists so
+      that the sentence cannot be manufactured from it later.</t>
+      <t>If an unrelated party later runs the same vector set and declares
+      <tt>PEER_RUN</tt> with a command and inputs, that one entry moves, the summary
+      minimum stays at <tt>SELF_RUN</tt> because four entries did not move, and the
+      summary must name them. This asymmetry is deliberate: independence is a property
+      of individual executions and does not transfer across a package by
+      association.</t>
+    </section>
+
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t>The primary attack on this profile is labelling, not forgery:
+      <tt>examiner</tt> and <tt>examiner_relation</tt> are self-declared, and an
+      operator who wishes to overstate can declare <tt>unrelated</tt> without
+      consequence inside this document. <xref target="e3"/> and
+      <xref target="e4"/> limit what a reader may infer, which is the achievable goal;
+      they do not make the declaration true.</t>
+      <t>An adversary can also satisfy the letter of <xref target="e5"/> with a
+      fixture that fails for an unrelated reason. Verifying that the negative control
+      fails at the intended gate, rather than at input parsing, requires examining the
+      fixture; a consumer that only counts fixtures is not protected.</t>
+      <t><xref target="e1"/> can be evaded by placing an unexamined file in a
+      subdirectory that the packaging step never walks. Enumeration therefore depends
+      on the packaging tool, and a package produced by hand offers no guarantee.</t>
+      <t>Nothing here addresses revocation of the examiner's signing key, or the case
+      where a previously <tt>PEER_RUN</tt> entry is later retracted. Both require a
+      lifecycle record, as described in the companion document on lifecycle
+      closure.</t>
+    </section>
+
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>None. The level and relation vocabularies are defined here and no registry is
+      requested.</t>
+    </section>
+
+    <section anchor="relation">
+      <name>Relationship to the Companion Documents</name>
+      <t>This profile is the container. It does not define what a verdict record
+      contains, what a point-in-time result means, how closure is recorded, or which
+      state a check targeted; it defines how those artefacts are enumerated, labelled,
+      and bounded when they travel together.</t>
+      <t>A package that carries verdict records relies on
+      <xref target="VERDICT"/> for their content, and the seal described in
+      <xref target="layout"/> is the digest that document requires a record to carry
+      when no transparency service commitment exists.</t>
+      <t>A package that carries an answer to "what held at a moment before the anchor"
+      relies on <xref target="PIT"/> for the four outcomes; because that document
+      forbids folding a bound into an absence, the level of such an entry is a
+      statement about who examined the bound, and says nothing about whether the bound
+      is an absence.</t>
+      <t>A package that carries events, responses and closure relies on
+      <xref target="CLOSURE"/>; <xref target="e5"/> is the packaging counterpart of its
+      requirement that a check ship with an input that makes it fail.</t>
+      <t>A package that carries a claim about which state a check applied to relies on
+      <xref target="SCB"/>. The comparison target is a payload field there; here it is
+      an entry whose level says who measured it.</t>
+      <t>Where a package is committed to a transparency service, the envelope and
+      registration are those of SCITT <xref target="RFC9943"/>. This profile adds no
+      envelope: it describes what must be true of the directory that accompanies one.</t>
+      <t>The companion documents are individual submissions; agreement between them is
+      not implied by this document.</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>Normative References</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+        <front><title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author fullname="S. Bradner" initials="S." surname="Bradner"/>
+          <date year="1997" month="March"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+        <front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author fullname="B. Leiba" initials="B." surname="Leiba"/>
+          <date year="2017" month="May"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+      <reference anchor="VERDICT" target="https://datatracker.ietf.org/doc/draft-zhao-agent-verdict-record/">
+        <front><title>Conformance Verdict Records for Agent Evidence Checks</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-agent-verdict-record"/>
+      </reference>
+    </references>
+    <references>
+      <name>Informative References</name>
+      <reference anchor="PIT" target="https://datatracker.ietf.org/doc/draft-zhao-point-in-time-verdicts/">
+        <front><title>Point-in-Time Verdicts for Anchored Transparency Logs</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-point-in-time-verdicts"/>
+      </reference>
+      <reference anchor="CLOSURE" target="https://datatracker.ietf.org/doc/draft-zhao-lifecycle-closure-records/">
+        <front><title>Recording Lifecycle Events, Responses and Closure for Agent Evidence</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-lifecycle-closure-records"/>
+      </reference>
+      <reference anchor="SCB" target="https://datatracker.ietf.org/doc/draft-zhao-scitt-state-comparison-binding/">
+        <front><title>State-Comparison Binding for Agent Action Records</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-scitt-state-comparison-binding"/>
+      </reference>
+      <reference anchor="RFC9943" target="https://www.rfc-editor.org/info/rfc9943">
+        <front><title>SCITT Architecture</title>
+          <author fullname="H. Birkholz" initials="H." surname="Birkholz"/>
+          <author fullname="A. Delignat-Lavaud" initials="A." surname="Delignat-Lavaud"/>
+          <author fullname="Y. Deshpande" initials="Y." surname="Deshpande"/>
+          <author fullname="A. Kivinen" initials="A." surname="Kivinen"/>
+          <author fullname="M. Laskowski" initials="M." surname="Laskowski"/>
+          <date year="2026"/>
+        </front>
+        <seriesInfo name="RFC" value="9943"/>
+      </reference>
+    </references>
+  </back>
+</rfc>
