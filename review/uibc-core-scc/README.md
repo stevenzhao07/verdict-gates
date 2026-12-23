@@ -32,6 +32,26 @@ not a failed implementation and it is not a successful negative test. Seven rows
 Do not compress this into "we implement SCC-1". SCC-1's domain is admission and closure; ours is
 evidence integrity.
 
+## What this table does not establish
+
+Deonte Watts, 2026-12-23 20:18, said it in one line and it belongs at the top of the file rather
+than in a reply: the classification is a **coverage map**. It does not establish that the eight
+applicable controls passed.
+
+Two things follow, and both are recorded rather than argued:
+
+* `RAN` next to a row means our checker executed on our object; it does not mean our object
+  satisfies the obligation. Where the object differs (`SHAPED`) or does not exist (`ABSENT`), no
+  execution result of ours is evidence about that obligation.
+* The pinned `conformance/README.md` and the pinned `conformance/manifest.json` describe two
+  different corpora at the same revision (GAP-3). Both are kept as historical artefacts. Naming
+  the manifest as the basis for this table is a choice, and the choice is recorded here; it does
+  not retroactively reconcile the README, and the README is not corrected.
+
+An independent reader who wants to falsify this table should start with the eight applicable rows
+and an empty hand: if the table cannot tell them what would have had to be true for a row to be
+`REAL` rather than `SHAPED`, the table is not yet a measurement.
+
 ## Verify it without trusting us
 
     sha256sum -c MANIFEST.sha256
