@@ -1,0 +1,152 @@
+{
+  "compiled": "2026-12-23",
+  "note": "One row per competing artefact. Every row must carry a URL, the date it was checked, what the artefact owns, and the gap it leaves on our side. A row missing any of the four is a defect and must turn competitor_gate.py red.",
+  "rows": [
+    {
+      "id": "draft-thaha-scitt-agent-execution-evidence",
+      "kind": "ietf-individual",
+      "url": "https://datatracker.ietf.org/doc/html/draft-thaha-scitt-agent-execution-evidence-03",
+      "checked": "2026-12-23",
+      "owns": "agent registration statement, logical_agent_id, lineage_id, capability_profile_digest, status-ref, prior_registration_digest",
+      "gap": "no comparison target (which state a check was measured against), no point-in-time question",
+      "overlap": "high",
+      "threat": "high"
+    },
+    {
+      "id": "draft-noa-scitt-ai-agent-receipt",
+      "kind": "ietf-individual",
+      "url": "https://datatracker.ietf.org/doc/draft-noa-scitt-ai-agent-receipt/",
+      "checked": "2026-12-23",
+      "owns": "receipt payload, policyHash, identity manifest, genesis-bound chain, key rotation question",
+      "gap": "absence outcomes are named but not given a discipline; no state/time split",
+      "overlap": "high",
+      "threat": "high"
+    },
+    {
+      "id": "draft-marques-asqav-compliance-receipts",
+      "kind": "ietf-individual",
+      "url": "https://datatracker.ietf.org/doc/draft-marques-asqav-compliance-receipts/03/",
+      "checked": "2026-12-23",
+      "owns": "MUST-anchored rule, SHA-256 over JCS(envelope minus anchors), RFC3161 plus OpenTimestamps",
+      "gap": "nothing on verdicts or levels; anchoring rule is the piece we lack",
+      "overlap": "medium",
+      "threat": "medium"
+    },
+    {
+      "id": "draft-ietf-rats-ear",
+      "kind": "ietf-wg",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-rats-ear/07/",
+      "checked": "2026-12-23",
+      "owns": "appraisal result format, trustworthiness tier, verifier-id, input-digest, frame-of-reference reconstruction",
+      "gap": "appraisal of attesters, not of agent evidence packages; no six-value vocabulary",
+      "overlap": "medium",
+      "threat": "high"
+    },
+    {
+      "id": "draft-hulea-wimse-agent-mandate",
+      "kind": "ietf-individual",
+      "url": "https://www.ietf.org/archive/id/draft-hulea-wimse-agent-mandate-01.txt",
+      "checked": "2026-12-23",
+      "owns": "Authority Assertion, delegable powers, SD-JWT selective disclosure",
+      "gap": "authority only; no evidence that the delegated action was performed or checked",
+      "overlap": "low",
+      "threat": "medium"
+    },
+    {
+      "id": "trace-agentrust",
+      "kind": "vendor-paper",
+      "url": "https://agentrust-io.com/research/trace/v1/paper.pdf",
+      "checked": "2026-12-23",
+      "reach": "blocked-from-this-host",
+      "reach_note": "TLS handshake timeout from this host on 2026-12-23; content read from the publisher page, not re-fetched",
+      "owns": "portable runtime attestation record composing RATS/EAT, signature and transparency evidence",
+      "gap": "states that a signature proves integrity and key possession only; no verdict vocabulary",
+      "overlap": "high",
+      "threat": "high"
+    },
+    {
+      "id": "novafabric",
+      "kind": "academic",
+      "url": "https://arxiv.org/html/2609.12582v2",
+      "checked": "2026-12-23",
+      "owns": "capsule schema, tamper-evident sealing, multi-mode replay, PROV-aligned cross-execution graph, measured p99",
+      "gap": "claims the integration; does not separate state-at-execution from state-compared",
+      "overlap": "high",
+      "threat": "high"
+    },
+    {
+      "id": "kveritas",
+      "kind": "academic",
+      "url": "https://arxiv.org/pdf/2605.08586v3",
+      "checked": "2026-12-23",
+      "owns": "external-witness sealing, pre-declared bar, agent non-repudiation at tool boundaries",
+      "gap": "no closure semantics; no level discipline after a finding exists",
+      "overlap": "medium",
+      "threat": "medium"
+    },
+    {
+      "id": "falsify-prml",
+      "kind": "open-source",
+      "url": "https://pypi.org/project/falsify/",
+      "checked": "2026-12-23",
+      "owns": "pre-registered acceptance manifest, canonical bytes, RFC3161 and Rekor registration",
+      "gap": "bar is about a test result, not about evidence about an agent",
+      "overlap": "medium",
+      "threat": "medium"
+    },
+    {
+      "id": "bernstein",
+      "kind": "open-source",
+      "url": "https://pypi.org/project/bernstein/",
+      "checked": "2026-12-23",
+      "owns": "deterministic scheduler with no model in the loop, byte-identical run receipts across builds",
+      "gap": "governance of runs, not adjudication of evidence from a third party",
+      "overlap": "medium",
+      "threat": "medium"
+    },
+    {
+      "id": "janssen-record-to-finding",
+      "kind": "academic",
+      "url": "https://zenodo.org/records/21025237/files/From_Record_to_Finding_Janssen_2026.pdf?download=1",
+      "checked": "2026-12-23",
+      "reach": "blocked-from-this-host",
+      "reach_note": "DNS resolution fails on this host for zenodo.org on 2026-12-23 (known resolver issue); content read from the indexed copy",
+      "owns": "necessity criterion: typing plus relation; argues NIST, ISO 42001 and Art.12 produce records not findings",
+      "gap": "criterion over representations, not an executable judgement; no time slice, no closure",
+      "overlap": "high",
+      "threat": "high"
+    },
+    {
+      "id": "okta-ai-agents",
+      "kind": "vendor",
+      "url": "https://www.okta.com/en-in/newsroom/articles/okta-july-2026-product-innovations/",
+      "checked": "2026-12-23",
+      "owns": "agent gateway, agent-to-agent connections, access certifications, per-tool-call authorization",
+      "gap": "authorizes at call time; does not claim to produce adjudicable evidence packages",
+      "overlap": "low",
+      "threat": "medium"
+    }
+  ],
+  "advantages": [
+    {
+      "claim": "point-in-time question and the ban on folding a bound into an absence",
+      "file": "draft-zhao-point-in-time-verdicts-01.xml",
+      "anchor": "vocab"
+    },
+    {
+      "claim": "state at execution kept distinct from state compared against",
+      "file": "draft-zhao-scitt-state-comparison-binding-02.xml",
+      "anchor": "field"
+    },
+    {
+      "claim": "closure must ship with an input that would make it fail",
+      "file": "draft-zhao-lifecycle-closure-records-01.xml",
+      "anchor": "closure"
+    },
+    {
+      "claim": "a level above self-run requires an examiner declaration and cannot be raised by wording",
+      "file": "draft-zhao-agent-evidence-profile-02.xml",
+      "anchor": "deference"
+    }
+  ]
+}
