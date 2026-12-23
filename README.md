@@ -122,8 +122,12 @@ real counterpart, six are shaped with a different object, seven are holes in our
 recorded as such rather than as failures. It is not an endorsement by that reviewer and no
 independent reproduction is claimed.
 
-Known gaps: two, both documented shortfalls of already-posted revisions rather than new
-defects. They are printed and do not make the run red.
+Known gaps: in this package, six — the two documented shortfalls of already-posted revisions, plus
+four checks in `redteam/cite_gate.py` whose external archive directory is not bundled. Those four are
+declared gaps rather than silent passes, which is why the packaged run reports 29 gates and 424
+assertions and a maintainer working copy with the archive present reports 427 and two. If you are
+quoting a number, quote the one your own clone prints; that is the only one this repository stands
+behind for a reader who has not seen anything else.
 
 This is a self-run suite. It is not a conformance suite and not a certification. One scoped
 third-party replay exists and is described exactly: on 2026-12-23 an outside reader reran
