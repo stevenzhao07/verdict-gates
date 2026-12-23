@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp "&#160;">
+]>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" docName="draft-zhao-scitt-state-comparison-binding-02" category="info" ipr="trust200902" submissionType="IETF" xml:lang="en" version="3" tocInclude="true">
+  <front>
+    <title abbrev="State-Comparison Binding">State-Comparison Binding for Agent Action Records</title>
+    <seriesInfo name="Internet-Draft" value="draft-zhao-scitt-state-comparison-binding-02"/>
+    <author fullname="Xinghua Zhao" initials="X." surname="Zhao">
+      <organization>SynomosAI</organization>
+      <address>
+        <postal>
+          <city>Beijing</city>
+          <country>CN</country>
+        </postal>
+        <email>zhaoxinghua07@126.com</email>
+        <uri>https://orcid.org/0009-0001-0512-1237</uri>
+      </address>
+    </author>
+    <date year="2026" month="December" day="23"/>
+    <area>Security</area>
+    <abstract>
+      <t>Records of agent action increasingly carry a state commitment: the
+      revision of the controlled procedure under which an action was taken. That
+      commitment is anchored at the time of the action, which leaves a question that
+      arises later, in audit. Between production and verification the controlled
+      state may have moved, and a verifier holding only the record cannot distinguish
+      "the state never moved" from "the state moved and nobody looked".</t>
+      <t>This document defines a compared_state member that names, inside the
+      digest-covered payload, which state a check was measured against, together with
+      four processing rules and a vector mapping. Revision -01 added a section on the
+      relationship between this present-state comparison and point-in-time questions
+      about the same log, so that a bound is not mistaken for an answer. Revision -02
+      corrects the citations of three companion drafts, which were carried with wrong
+      author initials and paraphrased titles, and adds cross-references to the four
+      documents in the same series.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="intro">
+      <name>Introduction</name>
+      <t>Records of agent action increasingly carry a state commitment: the revision
+      of the controlled procedure under which an action was taken. OAR does this at
+      execution; the Agent Action Capsule does it through its effect binding. In both
+      cases the commitment is anchored at the time of the action.</t>
+      <t>That leaves a question that arises later, in audit: between production and
+      verification the controlled state may have changed. A verifier holding only the
+      record cannot distinguish three situations:</t>
+      <ol spacing="normal">
+        <li>the state never moved;</li>
+        <li>the state moved and the effect was evaluated (and perhaps accepted);</li>
+        <li>the state moved and nobody looked.</li>
+      </ol>
+      <t>Situations 1 and 3 produce the same bytes on the wire. The verifier resolves
+      the ambiguity by contacting the producer, which is precisely the dependency the
+      record was meant to remove, and, in a regulated setting, the party with an
+      interest in the answer.</t>
+      <t>The narrow fix is to name the comparison inside the record.</t>
+    </section>
+
+    <section anchor="conventions">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+      "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+      "OPTIONAL" in this document are to be interpreted as described in BCP 14
+      <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they
+      appear in all capitals, as shown here.</t>
+      <dl newline="false" spacing="normal">
+        <dt>Action record:</dt>
+        <dd>A signed, digest-committed object describing one action at a governed
+        boundary.</dd>
+        <dt>Production state:</dt>
+        <dd>The controlled state in force when the artefact was produced, as the
+        producing record defines it.</dd>
+        <dt>Compared state:</dt>
+        <dd>The controlled state the record's verification was performed
+        against.</dd>
+        <dt>Sealed revision:</dt>
+        <dd>A new record carrying the same artefact digest, a new compared state, and
+        new verdicts, superseding (not editing) its predecessor.</dd>
+      </dl>
+    </section>
+
+    <section anchor="field">
+      <name>The Field</name>
+      <t>A record conforming to this document carries a <tt>compared_state</tt> object
+      with the members in <xref target="tab-field"/>.</t>
+      <table anchor="tab-field">
+        <name>Members of compared_state</name>
+        <thead>
+          <tr><th align="left">Member</th><th align="left">Type</th><th align="left">Requirement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left"><tt>procedure</tt></td><td align="left">string</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>revision</tt></td><td align="left">string</td><td align="left">MUST</td></tr>
+          <tr><td align="left"><tt>captured_at</tt></td><td align="left">date-time</td><td align="left">SHOULD</td></tr>
+          <tr><td align="left"><tt>asserted_by</tt></td><td align="left">string</td><td align="left">SHOULD</td></tr>
+        </tbody>
+      </table>
+      <t><tt>asserted_by</tt> names who asserted the comparison. It is self-declared
+      and is not proof of independence.</t>
+      <t><tt>compared_state</tt> MUST be inside the payload covered by the record
+      digest. Placing it outside the digest, for example in a transport envelope,
+      defeats the purpose: a relying party could not then tell whether the comparison
+      it sees is the comparison that was sealed.</t>
+      <t>At emission, <tt>compared_state</tt> normally equals the production state. A
+      comparison against a later state is expressed as a sealed revision.</t>
+    </section>
+
+    <section anchor="rules">
+      <name>Processing Rules</name>
+      <t>A verifier implementing this document performs four steps, in order.
+      Counts, not scores: nothing here produces a composite number.</t>
+      <section anchor="r1">
+        <name>R1, structural requirement</name>
+        <t>If <tt>compared_state</tt> is absent, the record is structurally invalid.
+        It MUST NOT be reported as "not evaluated": absence of the field means the
+        record cannot express a comparison at all. A record that omits it is rejected,
+        not deferred.</t>
+      </section>
+      <section anchor="r2">
+        <name>R2, freshness</name>
+        <t>If the verifier holds a current state that differs from
+        <tt>compared_state</tt>, the outcome is <tt>not_evaluated</tt> with reason
+        <tt>stale_comparison</tt>. The verifier MUST NOT silently substitute the state
+        it holds for the one the record names.</t>
+      </section>
+      <section anchor="r3">
+        <name>R3, movement and verdict</name>
+        <t>If <tt>compared_state</tt> differs from the production state, the record
+        MUST carry an explicit verdict for the state check. If that verdict is
+        <tt>not_evaluated</tt>, the outcome is <tt>not_evaluated</tt> with reason
+        <tt>status_unavailable</tt>. If no verdict is present, the outcome is
+        <tt>fail</tt> with reason <tt>state_change_unrecorded</tt>.</t>
+      </section>
+      <section anchor="r4">
+        <name>R4, equality</name>
+        <t>If <tt>compared_state</tt> equals the production state, the check passes,
+        and the record MUST say so rather than leaving the check unmentioned.</t>
+      </section>
+    </section>
+
+    <section anchor="pit">
+      <name>Present-State Comparison and Point-in-Time Questions</name>
+      <t>The comparison defined here is a question about the present: what state does a
+      check apply to, now. A different question is asked when a reader needs to know
+      what held at an earlier moment. The two are related and are not
+      interchangeable.</t>
+      <t>A record sealed at time A can carry <tt>compared_state</tt> and still leave
+      open whether some artefact was present at T &lt; A. Where an external
+      commitment to the log's head exists, and T precedes the earliest such
+      commitment, the evidence bounds the answer from one side only. Reporting that
+      bound as absence asserts something the evidence cannot carry.</t>
+      <t>Accordingly, a verifier that answers a point-in-time question SHOULD
+      distinguish four outcomes: present at T, absent at T, held by a later anchor,
+      and not evaluable. The second requires a complete set over the interval; the
+      third is a bound and MUST NOT be folded into either of the first two; the fourth
+      states that an input is missing for this verifier. <tt>asserted_by</tt> does not
+      affect any of them: it describes who made a comparison, not what a log held.</t>
+      <t>Two further boundaries from the same analysis apply here. A consistency proof
+      relates two heads and does not authenticate the head being served, so an
+      unauthenticated head yields <tt>not_evaluated</tt> regardless of the timestamps
+      involved. And a comparison that is computed against a later state must be
+      expressed as a sealed revision, which is why R2 forbids substitution rather than
+      permitting a quiet re-check.</t>
+      <t>The point-in-time vocabulary is specified in a companion document; this
+      section exists so that the two readings are not conflated at the field where a
+      reader would first meet them.</t>
+    </section>
+
+    <section anchor="relations">
+      <name>Relationship to Existing Work</name>
+      <t>SCITT <xref target="RFC9943"/> supplies the envelope and registration. This
+      document adds a payload field; registration still proves only that a statement
+      existed.</t>
+      <t>The Open Action Record draft <xref target="OAR"/> is about authority,
+      approval and outcome evidence for an agent action, and it speaks of a state
+      commitment taken at the action. This document adds the comparison target, which
+      is a different member: one says "this is the state I was executed under", the
+      other says "this is the state I was checked against". That distinction is drawn
+      from the title and scope of that draft; where its text already provides a
+      comparison member, this document is redundant and should be dropped.</t>
+      <t>The Agent Action Capsule profile <xref target="CAPSULE"/> records the
+      constraints evaluated for an action and its effect handling. This document does
+      not add constraints, only the state a check was measured against.</t>
+      <t>The AI-Agent Action Receipt profile <xref target="RECEIPT"/> uses
+      NOT_PROVIDED and NOT_CLAIMED as names for outcomes in which evidence is
+      missing or was never asserted. <tt>stale_comparison</tt> corresponds to the
+      first and <tt>no_compared_state</tt> to the second, with one deliberate
+      difference: this document treats <tt>no_compared_state</tt> as structural
+      failure rather than as an absence outcome, because a record that cannot express
+      a comparison is malformed, not silent.</t>
+      <t>Within the set of documents this author has submitted, the container is
+      <xref target="PROFILE"/>: it states how a package that carries this field is
+      enumerated and labelled. The temporal question belongs to
+      <xref target="PIT"/>, and lifecycle events and closure to
+      <xref target="CLOSURE"/>; the verdict vocabulary this field's outcome feeds is
+      <xref target="VERDICT"/>.</t>
+      <t>Whether this field belongs in any of those documents is for their authors to
+      decide. The intent here is to be merged or dropped, not to run in parallel.</t>
+    </section>
+
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t><tt>asserted_by</tt> is self-declared. An adversary who controls the producer
+      can write any value. The field makes the claim explicit; it does not make it
+      true.</t>
+      <t><tt>stale_comparison</tt> protects against a verifier using a newer state than
+      the record sealed, but not against a producer who seals the comparison late and
+      backdates <tt>captured_at</tt>. Timestamp trust remains dependent on the
+      attestation layer.</t>
+      <t>No rule here covers revocation of the underlying mandate. A record can be
+      verified while the authority it describes has since been withdrawn; that gap is
+      stated in the accompanying contribution, not closed by this field.</t>
+      <t>The point-in-time boundary in <xref target="pit"/> is stated because the
+      inversion it prevents is silent: a bound reported as an absence looks exactly
+      like a correct exclusion, and it errs toward whichever conclusion benefits the
+      party that controls the log.</t>
+    </section>
+
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>None. No new registry is requested.</t>
+    </section>
+
+    <section anchor="mapping">
+      <name>Conformance Mapping</name>
+      <t>The accompanying vector set exercises the four rules directly, as shown in
+      <xref target="tab-vectors"/>.</t>
+      <table anchor="tab-vectors">
+        <name>Rule-to-vector mapping</name>
+        <thead>
+          <tr><th align="left">Rule</th><th align="left">Vector</th><th align="left">Expected</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left">R1</td><td align="left">case-09-no-compared-state</td><td align="left">rejected / deny</td></tr>
+          <tr><td align="left">R2</td><td align="left">case-10-stale-comparison</td><td align="left">unresolved / defer</td></tr>
+          <tr><td align="left">R3</td><td align="left">case-03-state-unevaluated</td><td align="left">unresolved / defer</td></tr>
+          <tr><td align="left">R4</td><td align="left">case-01-valid</td><td align="left">verified / allow</td></tr>
+        </tbody>
+      </table>
+      <t>Two independently written verifiers, one in Python and one in Node.js, agree
+      per check and per digest on all ten vectors; the vectors and both implementations
+      are in the same frozen bundle.</t>
+    </section>
+
+    <section anchor="open">
+      <name>Open Question Put to the Group</name>
+      <t>Should <tt>stale_comparison</tt> be an outcome of the record's state check,
+      or of the relying party's own freshness policy? This document places it in the
+      record check because that is where a third party can see it; an argument for the
+      other placement is that freshness is a property of the reader, not of the
+      record.</t>
+      <t>A second question is added in -01: should the four point-in-time outcomes live
+      in this field's vocabulary, or in a separate verdict layer that consumes this
+      field? This document keeps them separate, and states the boundary so that either
+      placement can be argued without ambiguity about which layer answers which
+      question.</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>Normative References</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+        <front><title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author fullname="S. Bradner" initials="S." surname="Bradner"/>
+          <date year="1997" month="March"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+        <front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author fullname="B. Leiba" initials="B." surname="Leiba"/>
+          <date year="2017" month="May"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+      <reference anchor="RFC9943" target="https://www.rfc-editor.org/info/rfc9943">
+        <front><title>SCITT Architecture</title>
+          <author fullname="H. Birkholz" initials="H." surname="Birkholz"/>
+          <author fullname="A. Delignat-Lavaud" initials="A." surname="Delignat-Lavaud"/>
+          <author fullname="Y. Deshpande" initials="Y." surname="Deshpande"/>
+          <author fullname="A. Kivinen" initials="A." surname="Kivinen"/>
+          <author fullname="M. Laskowski" initials="M." surname="Laskowski"/>
+          <date year="2026"/>
+        </front>
+        <seriesInfo name="RFC" value="9943"/>
+      </reference>
+    </references>
+    <references>
+      <name>Informative References</name>
+      <reference anchor="CAPSULE" target="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">
+        <front><title>An Agent Action Capsule Profile for SCITT</title>
+          <author fullname="S. Mih" initials="S." surname="Mih"/>
+          <date year="2026" month="December" day="19"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-mih-scitt-agent-action-capsule"/>
+      </reference>
+      <reference anchor="OAR" target="https://datatracker.ietf.org/doc/draft-malhotra-scitt-oar/">
+        <front><title>Open Action Record (OAR): Authority, Approval and Outcome Evidence for AI Agent Actions</title>
+          <author fullname="R. Malhotra" initials="R." surname="Malhotra"/>
+          <date year="2026" month="November" day="25"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-malhotra-scitt-oar"/>
+      </reference>
+      <reference anchor="RECEIPT" target="https://datatracker.ietf.org/doc/draft-noa-scitt-ai-agent-receipt/">
+        <front><title>A SCITT Profile for AI-Agent Action Receipts</title>
+          <author fullname="T. Toraman" initials="T." surname="Toraman"/>
+          <date year="2026" month="August" day="15"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-noa-scitt-ai-agent-receipt"/>
+      </reference>
+      <reference anchor="PROFILE" target="https://datatracker.ietf.org/doc/draft-zhao-agent-evidence-profile/">
+        <front><title>An Evidence Profile for Agent Verification Packages</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-agent-evidence-profile"/>
+      </reference>
+      <reference anchor="PIT" target="https://datatracker.ietf.org/doc/draft-zhao-point-in-time-verdicts/">
+        <front><title>Point-in-Time Verdicts for Anchored Transparency Logs</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-point-in-time-verdicts"/>
+      </reference>
+      <reference anchor="CLOSURE" target="https://datatracker.ietf.org/doc/draft-zhao-lifecycle-closure-records/">
+        <front><title>Recording Lifecycle Events, Responses and Closure for Agent Evidence</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-lifecycle-closure-records"/>
+      </reference>
+      <reference anchor="VERDICT" target="https://datatracker.ietf.org/doc/draft-zhao-agent-verdict-record/">
+        <front><title>Conformance Verdict Records for Agent Evidence Checks</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-agent-verdict-record"/>
+      </reference>
+    </references>
+  </back>
+</rfc>
