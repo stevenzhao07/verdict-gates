@@ -35,6 +35,7 @@ GATES = [
     ("quant/gate_two_questions.py", "two questions (R9)"),
     ("quant/gate_fresh_yes.py", "authority before the act"),
     ("quant/gate_vocab_crosswalk.py", "lab four-value crosswalk"),
+    ("quant/gate_verdict_axes.py", "verdict axes separate"),
 ]
 
 
