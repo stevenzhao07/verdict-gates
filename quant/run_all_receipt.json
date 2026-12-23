@@ -1,0 +1,130 @@
+{
+ "when": "2026-12-23T18:26:40+0800",
+ "gates": [
+  {
+   "gate": "redteam/section_gate.py",
+   "label": "section",
+   "exit": 0,
+   "checks": 7,
+   "known_gaps": 0,
+   "ms": 78.5
+  },
+  {
+   "gate": "redteam/cite_gate.py",
+   "label": "citation",
+   "exit": 0,
+   "checks": 11,
+   "known_gaps": 4,
+   "ms": 142.2
+  },
+  {
+   "gate": "pit_held_by/pit_held_by.py",
+   "label": "point-in-time",
+   "exit": 0,
+   "checks": 12,
+   "known_gaps": 0,
+   "ms": 81.0
+  },
+  {
+   "gate": "intel/competitor_gate.py",
+   "label": "competitor matrix",
+   "exit": 0,
+   "checks": 31,
+   "known_gaps": 0,
+   "ms": 350.4
+  },
+  {
+   "gate": "crosswalk/crosswalk_gate.py",
+   "label": "EAR crosswalk",
+   "exit": 0,
+   "checks": 46,
+   "known_gaps": 0,
+   "ms": 156.0
+  },
+  {
+   "gate": "anchoring/anchor_gate.py",
+   "label": "anchor rule",
+   "exit": 0,
+   "checks": 6,
+   "known_gaps": 0,
+   "ms": 141.6
+  },
+  {
+   "gate": "policy/field_policy_gate.py",
+   "label": "field policy",
+   "exit": 0,
+   "checks": 17,
+   "known_gaps": 0,
+   "ms": 134.7
+  },
+  {
+   "gate": "policy/vocab_gate.py",
+   "label": "closed vocabulary",
+   "exit": 0,
+   "checks": 16,
+   "known_gaps": 0,
+   "ms": 174.0
+  },
+  {
+   "gate": "policy/structure_gate.py",
+   "label": "structure",
+   "exit": 0,
+   "checks": 40,
+   "known_gaps": 2,
+   "ms": 164.7
+  },
+  {
+   "gate": "policy/norm_gate.py",
+   "label": "normative pins",
+   "exit": 0,
+   "checks": 10,
+   "known_gaps": 0,
+   "ms": 122.6
+  },
+  {
+   "gate": "policy/example_gate.py",
+   "label": "examples and titles",
+   "exit": 0,
+   "checks": 18,
+   "known_gaps": 0,
+   "ms": 140.3
+  },
+  {
+   "gate": "policy/reference_gate.py",
+   "label": "references",
+   "exit": 0,
+   "checks": 12,
+   "known_gaps": 0,
+   "ms": 159.7
+  },
+  {
+   "gate": "quant/gate_two_questions.py",
+   "label": "two questions (R9)",
+   "exit": 0,
+   "checks": 8,
+   "known_gaps": 0,
+   "ms": 225.4
+  },
+  {
+   "gate": "quant/gate_fresh_yes.py",
+   "label": "authority before the act",
+   "exit": 0,
+   "checks": 6,
+   "known_gaps": 0,
+   "ms": 126.7
+  },
+  {
+   "gate": "quant/gate_vocab_crosswalk.py",
+   "label": "lab four-value crosswalk",
+   "exit": 0,
+   "checks": 8,
+   "known_gaps": 0,
+   "ms": 130.8
+  }
+ ],
+ "assertions": 248,
+ "known_gaps": 6,
+ "wall_ms": 2330.9,
+ "verdict": "ALL GREEN",
+ "note": "self-run; no third party involved"
+}
