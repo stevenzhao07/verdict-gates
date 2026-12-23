@@ -1,0 +1,84 @@
+{
+  "compiled": "2026-12-23",
+  "ear_source": "https://datatracker.ietf.org/doc/draft-ietf-rats-ear/07/",
+  "ear_source_note": "EAR carries a status plus an AR4SI trustworthiness vector, a verifier-id, and an input-digest. It is an appraisal result about an attester, computed by a verifier. Our verdict is a decision about a set of observations of recorded bytes. The two are adjacent, not equal.",
+  "rules": [
+    "equivalent: the EAR field carries the same information as our value, and a consumer needs nothing else to act.",
+    "partial: EAR carries something in the same family, but a consumer acting only on EAR would lose a distinction we require.",
+    "none: no EAR field expresses it. The reason must say what a consumer would get wrong if it substituted EAR."
+  ],
+  "rows": [
+    {
+      "our": "pass",
+      "family": "verdict",
+      "ear": "status = affirming",
+      "ear_field": "status",
+      "status": "partial",
+      "reason": "EAR affirming says the appraisal found the attester trustworthy against a policy the verifier chose. It does not say the observations were measured over the declared bytes; EAR's input-digest binds an appraisal input, not a record's consumed octets. Substituting EAR alone would lose the measured-versus-declared distinction."
+    },
+    {
+      "our": "fail",
+      "family": "verdict",
+      "ear": "status = contraindicated",
+      "ear_field": "status",
+      "status": "partial",
+      "reason": "Same shape as pass. EAR contraindicated is about the appraised attester, while our fail is about a requirement violated by an observation of specific bytes. The polarity agrees; the subject does not."
+    },
+    {
+      "our": "indeterminate",
+      "family": "verdict",
+      "ear": "status = warning",
+      "ear_field": "status",
+      "status": "none",
+      "reason": "Our indeterminate means the record cannot decide from its own bytes which policy or which observation set applied at the relevant time. EAR warning means the appraisal ran and found something noteworthy. A consumer substituting warning would believe an appraisal happened and completed, which is precisely what our value denies."
+    },
+    {
+      "our": "inconsistent",
+      "family": "verdict",
+      "ear": "status = contraindicated",
+      "ear_field": "status",
+      "status": "none",
+      "reason": "Our inconsistent is a statement about the record's internal conflict, and it outranks pass. EAR has no value for conflicting evidence about one input; collapsing it into contraindicated would report a policy violation where the truth is that no single verdict is derivable."
+    },
+    {
+      "our": "not_evaluable",
+      "family": "verdict",
+      "ear": "no counterpart",
+      "ear_field": "none",
+      "status": "none",
+      "reason": "EAR presumes an appraisal occurred and produced a vector. Our not_evaluable says no applicable observation exists, so no appraisal could be produced. Mapping it onto any EAR status would turn 'no result' into 'a result', which is the substitution our document exists to forbid."
+    },
+    {
+      "our": "stale",
+      "family": "property",
+      "ear": "exp / iat freshness only",
+      "ear_field": "exp, iat",
+      "status": "none",
+      "reason": "Our stale records non-monotonic supersession: the same bytes can lose support when a later record supersedes them. EAR exp and iat bound a token's validity window; they cannot express that a previously affirming appraisal has been overtaken while its bytes stay unchanged. This is the gap the crosswalk must not paper over."
+    },
+    {
+      "our": "measured_pass / measured_fail / not_measured / verifier_absent",
+      "family": "observation-label",
+      "ear": "none",
+      "ear_field": "none",
+      "status": "none",
+      "reason": "These four labels exist so that a check that did not run is representable as a positive statement. EAR records the outcome of an appraisal, not whether each check in it was executed, so there is nothing to map. Substituting EAR would reintroduce the null-versus-label ambiguity the labels remove."
+    },
+    {
+      "our": "PRESENT_AT_T / ABSENT_AT_T / HELD_BY / NOT_EVALUABLE",
+      "family": "point-in-time",
+      "ear": "none",
+      "ear_field": "none",
+      "status": "none",
+      "reason": "These are answers about a log's content at a time, computed against an anchor that precedes or follows T. EAR is computed by a verifier about an attester now; it has no temporal slice, and in particular no value meaning 'the evidence bounds the answer but does not give it'. HELD_BY must never be resolved to an EAR status."
+    },
+    {
+      "our": "SELF_RUN / EXAMINER",
+      "family": "level",
+      "ear": "verifier-id, trustworthiness tier",
+      "ear_field": "verifier-id, status-details",
+      "status": "partial",
+      "reason": "EAR's verifier-id names who appraised, which is the nearest counterpart to our examiner identity; the trustworthiness tier is a number about the attester, not about who examined the evidence. A level above self-run therefore requires both a verifier-id and a basis, and EAR supplies only the first."
+    }
+  ]
+}
