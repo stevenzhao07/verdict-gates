@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp "&#160;">
+]>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" docName="draft-zhao-lifecycle-closure-records-00" category="info" ipr="trust200902" submissionType="IETF" xml:lang="en" version="3" tocInclude="true">
+  <front>
+    <title abbrev="Lifecycle Closure">Recording Lifecycle Events, Responses and Closure for Agent Evidence</title>
+    <seriesInfo name="Internet-Draft" value="draft-zhao-lifecycle-closure-records-00"/>
+    <author fullname="Xinghua Zhao" initials="X." surname="Zhao">
+      <organization>SynomosAI</organization>
+      <address>
+        <postal>
+          <city>Beijing</city>
+          <country>CN</country>
+        </postal>
+        <email>zhaoxinghua07@126.com</email>
+        <uri>https://orcid.org/0009-0001-0512-1237</uri>
+      </address>
+    </author>
+    <date year="2026" month="December" day="23"/>
+    <area>Security</area>
+    <abstract>
+      <t>An evidence trail that grows a record for every event is not tracking
+      responsibility; it is logging traffic. Two failures follow from that habit.
+      First, an event that changes no finding and no applicable decision still
+      produces an artifact, so the record count measures activity rather than
+      accountability. Second, when an intervention does occur, the presence of a
+      changed state is read as proof that the intervention executed and was verified,
+      which is a different question with a different answer.</t>
+      <t>This document defines how lifecycle events, responses and closure are
+      recorded so that three layers stay separately identifiable: the technical
+      finding, the decision taken under an applicable policy, and the organizational
+      response. It states when a response record may be minted and what must witness
+      it, how two kinds of response are distinguished by what they reference, what
+      three items closure requires, and how independence of the layers can be tested
+      rather than asserted.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="intro">
+      <name>Introduction</name>
+      <t>Consider a delegation whose material is revised while a receiver still
+      holds the earlier version. The revision arrives; nothing on hand changes; the
+      finding does not move; the decision does not move. A record-per-event design
+      writes a record anyway. After enough such events the trail is long, and the
+      one event that did change something is indistinguishable in shape from the
+      dozens that did not.</t>
+      <t>The same trail fails at the other end. When the condition is finally
+      repaired, the repaired state is observable, and it is tempting to treat that
+      observation as closure. It is not: a changed condition is equally consistent
+      with an intervention having worked and with the condition having resolved on
+      its own, and the two are not the same claim.</t>
+      <t>This document states the recording rules that keep both failures visible.
+      It does not define the evidence format, the log, or the policy language; it
+      constrains what may be recorded, and when, given those.</t>
+    </section>
+
+    <section anchor="conventions">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+      "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+      "OPTIONAL" in this document are to be interpreted as described in BCP 14
+      <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they
+      appear in all capitals, as shown here.</t>
+      <dl newline="false" spacing="normal">
+        <dt>Finding:</dt>
+        <dd>The technical layer: what a check established about the evidence, with a
+        verdict and a machine-comparable reason.</dd>
+        <dt>Decision:</dt>
+        <dd>The decision layer: what an applicable policy requires given the finding.
+        A decision is bound to a policy version.</dd>
+        <dt>Response record:</dt>
+        <dd>An organizational artifact recording that something was done about a
+        finding or a decision.</dd>
+        <dt>Change witness:</dt>
+        <dd>A citation of two records or two policy references that differ, exhibited
+        as the reason a response record may exist.</dd>
+        <dt>Closure:</dt>
+        <dd>The state in which a finding has been remediated and that remediation is
+        evidenced.</dd>
+      </dl>
+    </section>
+
+    <section anchor="stability">
+      <name>Stability Under Events</name>
+      <t>An event that changes no finding and no applicable decision MUST NOT create a
+      response record.</t>
+      <t>Stability is byte-level over the pair (verdict, reason). A record that keeps
+      the verdict and rewrites the reason has drifted; the drift is what a reader
+      resolves, and a verdict-only comparison hides exactly the case a lifecycle
+      trail exists to expose.</t>
+      <t>A response record MUST name its change witness. Two kinds qualify: a finding
+      difference, cited as the two record identifiers whose verdict or reason differ,
+      and a policy difference, cited as the two policy references whose applicable
+      versions differ. An assertion that an event was significant, or that an
+      assignment "changed", is not a witness.</t>
+      <t>The consequence is intentional: an event that is operationally loud and
+      evidentially empty leaves no artifact, and its absence from the trail is the
+      record of its emptiness.</t>
+    </section>
+
+    <section anchor="responses">
+      <name>Two Kinds of Response</name>
+      <t>A response record MUST reference exactly one of two kinds of identifier: a
+      finding identifier, meaning the response remediates a finding, or a decision
+      identifier, meaning the response executes a decision.</t>
+      <t>One reference, two meanings, no additional field: a reader resolves the
+      identifier and knows which. A record that references both kinds has two
+      meanings and therefore no meaning; if both a remediation and an execution
+      occurred, two records are written.</t>
+      <t>The reference establishes provenance and relationship only. It MUST NOT be
+      read as establishing that the referenced action was authorized, that it was
+      executed, or that it was independently verified; those are separate questions
+      with separate artifacts.</t>
+      <t>Because that boundary is easily lost in field naming, a response record MUST
+      NOT carry members that assert authorization, execution or verification (for
+      example a member named as an authorizer, an executor or a verifier of the
+      action). A response record that carries such a member has answered, by its
+      schema, a question it was not evidence for.</t>
+    </section>
+
+    <section anchor="closure">
+      <name>Closure Requires Three Items</name>
+      <t>Closure requires three evidence items, and none of them substitutes for
+      another:</t>
+      <ol spacing="normal">
+        <li>the technical condition changed, recorded as a state observation;</li>
+        <li>an action record naming who did what and when;</li>
+        <li>a receipt from a party that has no relationship to the operator.</li>
+      </ol>
+      <t>Two constraints make the second and third items more than boxes.</t>
+      <t>An action record MUST NOT be derived from the state observation. A record
+      whose basis is the observation of the changed condition is a rationalization
+      written after the fact; its basis may cite the decision or the instruction, and
+      MUST NOT cite the observation.</t>
+      <t>An unrelated party is defined testably: its receipt remains verifiable after
+      all operator-held keys are removed. A subsidiary, an affiliate, or the
+      operator's own hardware module presented as a second key is the operator with
+      extra steps, and does not satisfy this item.</t>
+      <t>Where only the first item is available, the honest statement is "closed in
+      fact, not yet closed in evidence". An implementation SHOULD carry that as a
+      distinct outcome rather than as a qualified success, because pointing at a
+      repaired state is precisely how governance artifacts paper over the gap between
+      a changed condition and an evidenced intervention.</t>
+    </section>
+
+    <section anchor="independence">
+      <name>Independence as a Test</name>
+      <t>The three layers are independent if, and only if, deleting one leaves the
+      other's standing changed in kind rather than in truth.</t>
+      <t>Remove the organizational layer: the technical finding still verifies,
+      unchanged. Remove the technical layer: the organizational claims do not become
+      false, they become unbacked. That asymmetry is the test. If deleting one layer
+      invalidates the other, the two were one layer recorded twice.</t>
+      <t>The test has one condition without which it is vacuous: the instrument that
+      verifies the technical layer MUST NOT sit inside the organizational layer's
+      trust set. Where one tool attests both, "the technical layer still verifies" is
+      the operator agreeing with itself, and the asymmetry collapses into
+      self-agreement.</t>
+    </section>
+
+    <section anchor="checklist">
+      <name>Conformance Checklist</name>
+      <table anchor="tab-check">
+        <name>Testable requirements</name>
+        <thead>
+          <tr><th align="left">Requirement</th><th align="left">Test</th><th align="left">Fails as</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left">No artifact without a witness</td><td align="left">Submit an event that changes neither verdict nor reason, with a note calling it significant.</td><td align="left">A response record is created.</td></tr>
+          <tr><td align="left">Byte-level stability</td><td align="left">Keep the verdict and change the reason between two evaluations.</td><td align="left">The second evaluation is reported as stable.</td></tr>
+          <tr><td align="left">One reference kind</td><td align="left">Cite a finding and a decision in the same record.</td><td align="left">The record is accepted.</td></tr>
+          <tr><td align="left">No assertion members</td><td align="left">Add an executor or verifier member to a response record.</td><td align="left">The record is accepted.</td></tr>
+          <tr><td align="left">Action not derived</td><td align="left">Give an action record the state observation as its basis.</td><td align="left">The record is accepted as an action record.</td></tr>
+          <tr><td align="left">Unrelated party</td><td align="left">Present a receipt from an affiliate, or one that fails after operator keys are removed.</td><td align="left">Closure is reported.</td></tr>
+          <tr><td align="left">Instrument separation</td><td align="left">Place the technical verifier inside the organizational trust set and run the deletion test.</td><td align="left">The test reports independence.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t>The failure mode this document targets is a trail that looks complete and
+      answers the wrong question: it shows activity where accountability is claimed,
+      and it shows a repaired state where an evidenced intervention is claimed. Both
+      errors favor the party being audited, which is why they survive review.</t>
+      <t>A second risk is retrospective editing. A trail whose records can be amended
+      in place loses the property that makes it a trail; later evidence MUST produce a
+      new record that references the earlier one.</t>
+      <t>A third is the unrelated party requirement being satisfied formally by an
+      entity under common control. The key-removal test is stated in operational
+      terms for that reason: the question is not who the party is, but whether its
+      receipt survives the operator's cooperation being withdrawn.</t>
+    </section>
+
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>This document has no IANA actions.</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>Normative References</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+        <front><title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author fullname="S. Bradner" initials="S." surname="Bradner"/>
+          <date year="1997" month="March"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+        <front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author fullname="B. Leiba" initials="B." surname="Leiba"/>
+          <date year="2017" month="May"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+    </references>
+  </back>
+</rfc>
