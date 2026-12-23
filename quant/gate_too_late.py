@@ -125,7 +125,7 @@ def obs(**kw):
 CASES = [
     ("P1 signed, bound, irreversible, ordered after, shared clock", g(), TOO_LATE),
     ("P2 still cancellable at the bank", g(cp_observation=obs(state="still_cancellable")),
-     NOT_TOO_LATE),
+     ("NOT_TOO_LATE", "cancellable", "still_cancellable_at_withdrawal_not_too_late")),
 
     ("T1 irreversibility attested by us", g(irreversibility_attested_by="self"),
      ("ASK", "self_attested", "irreversibility_asserted_by_the_acting_party")),
