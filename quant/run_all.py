@@ -48,6 +48,7 @@ GATES = [
     ("quant/gate_binding.py", "binding beyond freshness"),
     ("quant/gate_effect_memory.py", "effect memory"),
     ("quant/gate_contradiction.py", "disagreeing observations"),
+    ("quant/gate_evidence_separation.py", "availability vs execution"),
 ]
 
 
@@ -107,3 +108,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
