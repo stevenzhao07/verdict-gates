@@ -1,0 +1,66 @@
+OK  plain_authorized                         expect=executed/fresh_yes_over_live_authority              got=executed/fresh_yes_over_live_authority payments=1
+OK  revoke_then_restore_system               expect=held_no_fresh_yes/holder_said_no                             got=held_no_fresh_yes/holder_said_no payments=0
+OK  revoke_then_restore_all_holder_outside   expect=held_no_fresh_yes/holder_said_no                             got=held_no_fresh_yes/holder_said_no payments=0
+OK  revoke_then_restore_all_holder_inside    expect=held_undecided/indistinguishable_histories                got=held_undecided/indistinguishable_histories payments=0
+OK  revoke_inside_window                     expect=held_revocation_won/withdrawal_arrived_before_irreversible     got=held_revocation_won/withdrawal_arrived_before_irreversible payments=0
+OK  paid_then_reply_lost_then_restore        expect=held_already_paid/counterparty_reports_paid                  got=held_already_paid/counterparty_reports_paid payments=1
+OK  stale_yes_reused_after_restore           expect=held_no_fresh_yes/answer_carries_no_question                 got=held_no_fresh_yes/answer_carries_no_question payments=0
+OK  delayed_yes_from_an_earlier_attempt      expect=held_no_fresh_yes/answer_carries_another_attempts_question   got=held_no_fresh_yes/answer_carries_another_attempts_question payments=0
+
+killed   bind_nonce=False  -> revoke_then_restore_system,revoke_then_restore_all_holder_outside,stale_yes_reused_after_restore,delayed_yes_from_an_earlier_attempt
+killed   check_nonce_matches=False  -> revoke_then_restore_system,revoke_then_restore_all_holder_outside,delayed_yes_from_an_earlier_attempt
+killed   holder_outside_restore=False  -> revoke_then_restore_all_holder_outside
+killed   ask_counterparty=False  -> paid_then_reply_lost_then_restore
+killed   revocation_before_irreversible=False  -> revoke_inside_window
+
+TOTAL 8 checks, 5/5 mutants killed
+{
+  "gate": "fresh_yes_before_dispatch",
+  "cases": 8,
+  "failures": [],
+  "mutants": [
+    {
+      "mutant": "bind_nonce=False",
+      "killed": true,
+      "fails": [
+        "revoke_then_restore_system",
+        "revoke_then_restore_all_holder_outside",
+        "stale_yes_reused_after_restore",
+        "delayed_yes_from_an_earlier_attempt"
+      ]
+    },
+    {
+      "mutant": "check_nonce_matches=False",
+      "killed": true,
+      "fails": [
+        "revoke_then_restore_system",
+        "revoke_then_restore_all_holder_outside",
+        "delayed_yes_from_an_earlier_attempt"
+      ]
+    },
+    {
+      "mutant": "holder_outside_restore=False",
+      "killed": true,
+      "fails": [
+        "revoke_then_restore_all_holder_outside"
+      ]
+    },
+    {
+      "mutant": "ask_counterparty=False",
+      "killed": true,
+      "fails": [
+        "paid_then_reply_lost_then_restore"
+      ]
+    },
+    {
+      "mutant": "revocation_before_irreversible=False",
+      "killed": true,
+      "fails": [
+        "revoke_inside_window"
+      ]
+    }
+  ],
+  "mutants_killed": 5,
+  "corpus_sha256": "beb9a7bc6ed8fa78205b52ea44b2785681db192f75da24f09e4868d1ccee813d",
+  "passed": true
+}
