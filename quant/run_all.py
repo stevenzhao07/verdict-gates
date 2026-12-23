@@ -49,6 +49,9 @@ GATES = [
     ("quant/gate_effect_memory.py", "effect memory"),
     ("quant/gate_contradiction.py", "disagreeing observations"),
     ("quant/gate_evidence_separation.py", "availability vs execution"),
+    # the only gate here whose correct answers are releases: a safety suite that can only
+    # say no has no way to notice that it says no about everything
+    ("quant/gate_release_liveness.py", "release liveness, the other direction"),
 ]
 
 
