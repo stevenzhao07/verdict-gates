@@ -114,6 +114,14 @@ rules they check:
   authoritative under a policy we wrote. None of the five is a resolution. Eight checks, five
   mutants, five killed.
 
+`review/uibc-core-scc/` — the SCC-01..15 table a reviewer asked for, shipped with the manifest it
+was counted from, the raw suite output of the run, per-file SHA-256, and four named gaps. The table
+is pinned to one revision and validated by `quant/gate_evidence_separation.py` before it is written,
+so a row that collapses "we have no artifact" into a result fails the build. Two obligations have a
+real counterpart, six are shaped with a different object, seven are holes in our schema and are
+recorded as such rather than as failures. It is not an endorsement by that reviewer and no
+independent reproduction is claimed.
+
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
 
