@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp "&#160;">
+]>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" docName="draft-zhao-point-in-time-verdicts-01" category="info" ipr="trust200902" submissionType="IETF" xml:lang="en" version="3" tocInclude="true">
+  <front>
+    <title abbrev="Point-in-Time Verdicts">Point-in-Time Verdicts for Anchored Transparency Logs</title>
+    <seriesInfo name="Internet-Draft" value="draft-zhao-point-in-time-verdicts-01"/>
+    <author fullname="Xinghua Zhao" initials="X." surname="Zhao">
+      <organization>SynomosAI</organization>
+      <address>
+        <postal>
+          <city>Beijing</city>
+          <country>CN</country>
+        </postal>
+        <email>zhaoxinghua07@126.com</email>
+        <uri>https://orcid.org/0009-0001-0512-1237</uri>
+      </address>
+    </author>
+    <date year="2026" month="December" day="23"/>
+    <area>Security</area>
+    <abstract>
+      <t>A question of the form "was this entry in the log at time T" is often
+      answered with whatever the log says now. When the log's earliest anchor
+      postdates T, that answer is not merely imprecise: it silently converts an
+      upper bound into a claim about the past. A verifier that reports "absent"
+      for a T preceding the first anchor has asserted something the evidence
+      cannot carry, and the assertion is indistinguishable, in the verdict, from
+      a real exclusion.</t>
+      <t>This document separates four outcomes for a point-in-time question:
+      present at T, absent at T, held by a later anchor, and not evaluable. It
+      states the conditions under which each may be returned, requires that the
+      upper-bound outcome never be folded into presence or absence, and requires
+      that an unauthenticated log head never support a verdict even when T follows
+      an anchor. Each requirement is paired with a test that a conforming
+      implementation reports as failing when the requirement is removed, and the
+      fold of the upper-bound outcome into absence is itself a required negative
+      control.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="intro">
+      <name>Introduction</name>
+      <t>Transparency logs answer inclusion and consistency questions about their
+      current state. Consumers, however, usually ask about the past: at the time a
+      decision was taken, was this record in the log?</t>
+      <t>Three distinct failures recur when that question is answered from present
+      state.</t>
+      <t>First, the earliest anchor may postdate the moment of interest. A log that
+      first anchors at time A says nothing about T &lt; A beyond bounding it: the
+      entry cannot have been included before the log existed, but it may have been
+      added at any point between the log's creation and A, and it may equally never
+      have been added. Reporting "absent" here is an inference the evidence does not
+      support.</t>
+      <t>Second, a consistency proof shows that two heads are consistent. It does not
+      authenticate the head being served. A verifier that treats a consistency proof
+      as evidence for the head's authenticity has accepted the very substitution the
+      proof was meant to exclude.</t>
+      <t>Third, absence is only establishable against a complete set. "Not found in
+      the tree" is a statement about a search over an enumeration; if the enumeration
+      is partial, the negative result is about the search, not about the log.</t>
+      <t>This document gives those three distinctions a vocabulary and makes each of
+      them failable by a test. It does not define the log, the anchor mechanism, or
+      the wire format: it constrains the verdict a verifier may return about a
+      point-in-time question, given what it actually holds.</t>
+    </section>
+
+    <section anchor="conventions">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+      "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+      "OPTIONAL" in this document are to be interpreted as described in BCP 14
+      <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they
+      appear in all capitals, as shown here.</t>
+      <dl newline="false" spacing="normal">
+        <dt>Anchor:</dt>
+        <dd>An external commitment to a log head at a time A, made by a party other
+        than the log operator, such that the commitment's time is not under the
+        operator's control.</dd>
+        <dt>Checkpoint:</dt>
+        <dd>A signed statement of the log's current head, its size and its root.</dd>
+        <dt>Signed head:</dt>
+        <dd>The checkpoint together with the cosignature set that the relying policy
+        accepts for that head.</dd>
+        <dt>Upper bound:</dt>
+        <dd>A statement of the form "the answer cannot be later than X". An upper
+        bound constrains the answer from one side only and is not an answer.</dd>
+        <dt>Point-in-time question:</dt>
+        <dd>A question of the form "was entry E included in the log at time T".</dd>
+        <dt>Complete entry set:</dt>
+        <dd>An enumeration of entries over which an exclusion can be established,
+        such that every entry the log can contain in the relevant interval appears
+        in the enumeration.</dd>
+      </dl>
+    </section>
+
+    <section anchor="vocab">
+      <name>Four Outcomes</name>
+      <t>A verifier answers a point-in-time question with exactly one of four
+      outcomes. Two of them are answers, one is a bound, and one states that no
+      answer exists.</t>
+      <table anchor="tab-outcomes">
+        <name>Outcome vocabulary</name>
+        <thead>
+          <tr><th align="left">Outcome</th><th align="left">Means</th><th align="left">Requires</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left"><tt>PRESENT_AT_T</tt></td><td align="left">E was included at time T</td><td align="left">An authenticated head anchored at or before T that includes E, plus an inclusion proof</td></tr>
+          <tr><td align="left"><tt>ABSENT_AT_T</tt></td><td align="left">E was not included at time T</td><td align="left">An authenticated head anchored at or before T whose entry set is complete, with E absent from it</td></tr>
+          <tr><td align="left"><tt>HELD_BY</tt></td><td align="left">The evidence bounds the answer but does not give it</td><td align="left">T precedes the earliest trusted anchor A; the anchor holds whatever the answer is</td></tr>
+          <tr><td align="left"><tt>NOT_EVALUABLE</tt></td><td align="left">No answer exists for this verifier</td><td align="left">A required input is missing: the entry, the proof, a key, an anchored checkpoint, or an authenticated head</td></tr>
+        </tbody>
+      </table>
+      <t><tt>HELD_BY</tt> and <tt>NOT_EVALUABLE</tt> answer different questions and
+      MUST NOT be resolved to the same value. The first says the evidence exists and
+      is insufficient in kind; the second says the evidence does not exist for this
+      verifier. A consumer acting on the first may obtain more evidence; a consumer
+      acting on the second must first repair a missing input, which is a different
+      action.</t>
+      <t>For a T that precedes the earliest trusted anchor A, the outcome
+      <tt>PRESENT_AT_T</tt> or <tt>ABSENT_AT_T</tt> MUST NOT be returned. The
+      rationale is not conservatism but accuracy: A establishes that E was not
+      included after A, and says nothing about whether it was included before A,
+      because the log's coverage before A is unknown to the relying party. The bound
+      is one-sided, and a one-sided bound is not an answer.</t>
+    </section>
+
+    <section anchor="rules">
+      <name>Requirements</name>
+      <section anchor="p1">
+        <name>P1: Separate the anchor, the signed head and the cosignature</name>
+        <t>A verifier MUST treat the anchor, the signed head and the cosignature set
+        as three distinct inputs, each with its own provenance, and MUST record which
+        of them it held. Precedence between them belongs to the relying policy and is
+        out of scope, but a verifier that cannot name which inputs it used cannot be
+        checked.</t>
+      </section>
+      <section anchor="p2">
+        <name>P2: A consistency proof does not authenticate a head</name>
+        <t>A consistency proof relates two heads. It MUST NOT be treated as evidence
+        that either head is the operator's current head, or that the served head is
+        the one the cosignatures cover. A head whose authentication is not
+        established MUST yield <tt>NOT_EVALUABLE</tt>, even when T follows an
+        anchor.</t>
+      </section>
+      <section anchor="p3">
+        <name>P3: Absence requires a complete entry set</name>
+        <t>"E absent from the head" MUST be reported as <tt>ABSENT_AT_T</tt> only when
+        the entry set over the relevant interval is complete. Otherwise the outcome
+        is <tt>NOT_EVALUABLE</tt>, and the record SHOULD state that the exclusion was
+        not attempted rather than that it failed.</t>
+      </section>
+      <section anchor="p4">
+        <name>P4: The upper bound is its own outcome</name>
+        <t>When T precedes the earliest trusted anchor, the verifier MUST return
+        <tt>HELD_BY</tt>. It MUST NOT return <tt>ABSENT_AT_T</tt> on the grounds that
+        the entry was not observed, nor <tt>PRESENT_AT_T</tt> on the grounds that the
+        entry appears in a later head. The later head is precisely the case the
+        bound does not resolve.</t>
+      </section>
+      <section anchor="p5">
+        <name>P5: Missing inputs precede all other considerations</name>
+        <t>If the entry, the inclusion proof, a required key, an anchored checkpoint
+        or an authenticated head is unavailable, the outcome MUST be
+        <tt>NOT_EVALUABLE</tt>, regardless of T. A verifier MUST NOT substitute
+        <tt>ABSENT_AT_T</tt> for a missing input, since a missing input is a fact
+        about the verifier, not about the log.</t>
+      </section>
+      <section anchor="p6">
+        <name>P6: The fold is a required negative control</name>
+        <t>A conforming implementation MUST ship a fixture in which a deliberately
+        folding verifier, one that maps <tt>HELD_BY</tt> to <tt>ABSENT_AT_T</tt>, is
+        reported as failing. Without that control, a gate that checks "no pre-anchor
+        outcome is an answer" cannot be shown to detect anything, because it may be
+        measuring itself.</t>
+      </section>
+      <section anchor="p7">
+        <name>P7: Equal length is not equal content</name>
+        <t>Two roots of equal length with different values MUST NOT be reconciled by
+        length, by truncation, or by preferring the later one. The disagreement is
+        the signal and MUST be reported.</t>
+      </section>
+      <section anchor="p8">
+        <name>P8: The outcome is a property of an evaluation, not of the entry</name>
+        <t>An outcome is bound to the inputs and the time of the evaluation. When an
+        anchor, a head or a policy changes, a new evaluation produces a new record
+        that references the earlier one; an earlier record MUST NOT be edited in
+        place to reflect later evidence.</t>
+      </section>
+    </section>
+
+    <section anchor="gate">
+      <name>A Gate and Its Controls</name>
+      <t>The requirements above can be exercised by a small gate over a fixture set.
+      What follows is the shape used by this document's reference fixtures; the
+      numbers are illustrative and not normative.</t>
+      <t>A fixture carries the inputs a verifier would hold (entry, proof, key,
+      head, entry set completeness, T and A) and the outcome a conforming verifier
+      must return. The gate then asserts four properties: every pre-anchor case
+      resolves to <tt>HELD_BY</tt> or <tt>NOT_EVALUABLE</tt>; every post-anchor case
+      resolves to <tt>PRESENT_AT_T</tt>, <tt>ABSENT_AT_T</tt> or
+      <tt>NOT_EVALUABLE</tt> as its inputs allow; an unauthenticated head resolves to
+      <tt>NOT_EVALUABLE</tt> even after the anchor; and an incomplete entry set never
+      resolves to <tt>ABSENT_AT_T</tt>.</t>
+      <t>P6 supplies the control that keeps the first assertion honest. The gate is
+      run twice: once against the verifier under test, and once against a folding
+      variant. The second run MUST produce at least one pre-anchor failure. If it
+      produces none, the gate is not measuring the fold and the submission fails.</t>
+    </section>
+
+    <section anchor="relations">
+      <name>Relationship to Other Work</name>
+      <t>This document constrains verdicts about a point-in-time question; it does
+      not define the log that answers it. Where a transparency architecture defines
+      checkpoints, inclusion and consistency proofs, those definitions are used as
+      given.</t>
+      <t>Where a profile defines the shape of a conformance verdict record, the four
+      outcomes here are verdict values within that profile. A profile that defines
+      only two outcomes for point-in-time questions is, in the terms of this
+      document, unable to distinguish a bound from an answer.</t>
+      <t>The upper bound is also the reason a verifier's own clock is not a
+      substitute for an anchor: a verifier that uses local time to place T relative
+      to A has made the operator's problem into the verifier's, and has replaced an
+      external commitment with an assertion.</t>
+    </section>
+
+    <section anchor="checklist">
+      <name>Conformance Checklist</name>
+      <t>Each row states a requirement, a test that exercises it, and the observable
+      failure the test catches.</t>
+      <table anchor="tab-check">
+        <name>Testable requirements</name>
+        <thead>
+          <tr><th align="left">Rule</th><th align="left">Test</th><th align="left">Fails as</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left">P1</td><td align="left">Remove the anchor from a record that cites all three inputs.</td><td align="left">Outcome unchanged, so the inputs were not distinguished.</td></tr>
+          <tr><td align="left">P2</td><td align="left">Serve a head with a valid consistency proof but no valid cosignature, for T after the anchor.</td><td align="left">Outcome is an answer rather than <tt>NOT_EVALUABLE</tt>.</td></tr>
+          <tr><td align="left">P3</td><td align="left">Ask for absence over a partial entry set.</td><td align="left">Outcome is <tt>ABSENT_AT_T</tt>.</td></tr>
+          <tr><td align="left">P4</td><td align="left">Ask for T before the earliest anchor, with the entry present in a later head.</td><td align="left">Outcome is <tt>PRESENT_AT_T</tt> or <tt>ABSENT_AT_T</tt> instead of <tt>HELD_BY</tt>.</td></tr>
+          <tr><td align="left">P5</td><td align="left">Delete the inclusion proof and re-evaluate.</td><td align="left">Outcome is <tt>ABSENT_AT_T</tt> or an answer, instead of <tt>NOT_EVALUABLE</tt>.</td></tr>
+          <tr><td align="left">P6</td><td align="left">Run the folding variant through the gate.</td><td align="left">No pre-anchor failure is reported, so the fold is undetected.</td></tr>
+          <tr><td align="left">P7</td><td align="left">Feed two roots of equal length and different value.</td><td align="left">The verifier reconciles them or reports agreement.</td></tr>
+          <tr><td align="left">P8</td><td align="left">Re-anchor the log and re-ask the same question.</td><td align="left">The earlier record is edited rather than superseded.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t>The primary risk this document addresses is a verifier returning a
+      well-formed answer to a question the evidence cannot answer. That failure is
+      silent: it produces a verdict indistinguishable from a correct one, and it
+      errs toward the conclusion that is convenient for whoever benefits from the
+      absence.</t>
+      <t>Three residual risks remain outside scope. An anchor whose time is under the
+      operator's control is not an anchor; the trustworthiness of the anchoring
+      mechanism must be established elsewhere. A complete entry set is a claim about
+      the log's enumeration, and a verifier that cannot audit completeness must say
+      so. And a cosignature set whose policy is unspecified can be satisfied by a
+      party with the same interest as the operator; the relying policy, not this
+      document, decides who counts.</t>
+      <t>Finally, returning <tt>HELD_BY</tt> is not a neutral act. It tells a reader
+      that the answer exists and is bounded, which may prompt a request for the
+      missing evidence; a deployment that silently suppresses the outcome and
+      reports nothing has converted a bound into an absence by omission.</t>
+    </section>
+
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>This document has no IANA actions.</t>
+    </section>
+      <section anchor="companion">
+      <name>Relationship to the Companion Documents</name>
+      <t>This document answers one question: what did the log hold at T. It does not
+      say which state an execution-time check applied to; that is
+      <xref target="SCB"/>. It does not define what a verdict record must carry when
+      the answer is used as evidence; that is <xref target="VERDICT"/>. It does not
+      record what happened after the question was asked, including responses and
+      closure; that is <xref target="CLOSURE"/>.</t>
+      <t>A package that carries a point-in-time result also carries a label saying who
+      examined it, and a bound reported as an absence is the failure that
+      <xref target="PROFILE"/> is designed to make visible.</t>
+      <t>These are individual submissions by the same author; agreement between them
+      is not implied.</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>Normative References</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+        <front><title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author fullname="S. Bradner" initials="S." surname="Bradner"/>
+          <date year="1997" month="March"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+        <front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author fullname="B. Leiba" initials="B." surname="Leiba"/>
+          <date year="2017" month="May"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+    </references>
+    <references>
+      <name>Informative References</name>
+      <reference anchor="RFC9162" target="https://www.rfc-editor.org/info/rfc9162">
+        <front><title>Certificate Transparency Version 2.0</title>
+          <author fullname="B. Laurie" initials="B." surname="Laurie"/>
+          <author fullname="E. Messeri" initials="E." surname="Messeri"/>
+          <author fullname="R. Stradling" initials="R." surname="Stradling"/>
+          <date year="2021" month="December"/>
+        </front>
+        <seriesInfo name="RFC" value="9162"/>
+      </reference>
+    </references>
+      <references>
+      <name>Related Documents</name>
+      <reference anchor="SCB" target="https://datatracker.ietf.org/doc/draft-zhao-scitt-state-comparison-binding/">
+        <front><title>State-Comparison Binding for Agent Action Records</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-scitt-state-comparison-binding"/>
+      </reference>
+      <reference anchor="VERDICT" target="https://datatracker.ietf.org/doc/draft-zhao-agent-verdict-record/">
+        <front><title>Conformance Verdict Records for Agent Evidence Checks</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-agent-verdict-record"/>
+      </reference>
+      <reference anchor="CLOSURE" target="https://datatracker.ietf.org/doc/draft-zhao-lifecycle-closure-records/">
+        <front><title>Recording Lifecycle Events, Responses and Closure for Agent Evidence</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-lifecycle-closure-records"/>
+      </reference>
+      <reference anchor="PROFILE" target="https://datatracker.ietf.org/doc/draft-zhao-agent-evidence-profile/">
+        <front><title>An Evidence Profile for Agent Verification Packages</title>
+          <author fullname="X. Zhao" initials="X." surname="Zhao"/>
+          <date year="2026" month="December"/>
+        </front>
+        <seriesInfo name="Internet-Draft" value="draft-zhao-agent-evidence-profile"/>
+      </reference>
+    </references>
+  </back>
+</rfc>
