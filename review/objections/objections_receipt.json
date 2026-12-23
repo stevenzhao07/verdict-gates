@@ -1,0 +1,67 @@
+{
+  "raised_on": "2026-12-23",
+  "run_by": "author",
+  "closed": [
+    {
+      "id": "R-onset",
+      "who": "Roel Schuurkes",
+      "gate": "quant/gate_too_late.py",
+      "cases": 17,
+      "mutants_killed": 12,
+      "passed": true
+    },
+    {
+      "id": "R-identity",
+      "who": "Roel Schuurkes",
+      "gate": "quant/gate_contradiction.py",
+      "cases": 10,
+      "mutants_killed": 6,
+      "passed": true
+    },
+    {
+      "id": "C-folds",
+      "who": "Chris Hopley",
+      "gate": "pit_held_by/pit_held_by.py",
+      "cases": 12,
+      "mutants_killed": null,
+      "passed": true
+    },
+    {
+      "id": "D-receiver",
+      "who": "Deonte O'dell Watts",
+      "gate": "quant/gate_receiver_authority.py",
+      "cases": 10,
+      "mutants_killed": 7,
+      "passed": true
+    },
+    {
+      "id": "K-network",
+      "who": "kayode",
+      "gate": "review/kai-policy-change/README.md",
+      "passed": true
+    }
+  ],
+  "failed": [],
+  "open": [
+    {
+      "who": "Roel",
+      "what": "two ends of an irrevocability interval sitting on clocks that cannot be compared"
+    },
+    {
+      "who": "Chris",
+      "what": "is one case catching a fold evidence, or an anecdote - partly answered by the never-exercised print, not settled"
+    },
+    {
+      "who": "kayode",
+      "what": "does composition have a positive control"
+    },
+    {
+      "who": "Deonte",
+      "what": "contested vector + quarantine receipt + successor fixture: criterion fixed, fixture not built"
+    },
+    {
+      "who": "us",
+      "what": "uibc-core 0.5.9: uibc-core and uibc-mcp both print nothing and exit 0 on --help"
+    }
+  ]
+}
