@@ -1,0 +1,6 @@
+{
+  "target": "gate_two_questions.py",
+  "killed": 4,
+  "survived": 0,
+  "output": "killed           M1_drop_family_check  (cases turned red: 1)\nkilled           M2_drop_domain_closure  (cases turned red: 1)\nkilled           M3_allow_multiple_answers  (cases turned red: 1)\nkilled           M4_allow_absent_answers  (cases turned red: 1)\n\nkilled: 4 / 4"
+}
