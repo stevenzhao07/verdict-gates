@@ -31,10 +31,15 @@ NOT_TOO_LATE = "NOT_TOO_LATE"
 
 def base():
     return {"attempt": "att-77", "order": "ord-12", "withdrawal": True,
+            "withdrawal_at": 1002,
             "cp_observation": {"signed": True, "bound_to_attempt": "att-77",
                                "bound_to_order": "ord-12", "state": "irreversible",
                                "time_source": "counterparty",
-                               "order_vs_withdrawal": "after", "clock_basis": "shared_tsa"},
+                               "order_vs_withdrawal": "after", "clock_basis": "shared_tsa",
+                               # when the bank REPORTED it, and when it BECAME true. The two
+                               # are different facts and only the second one licenses TOO_LATE.
+                               "reported_at": 1004,
+                               "became_irreversible": [1001, 1001]},
             "irreversibility_attested_by": "counterparty",
             "local_marker_only": False}
 
@@ -113,6 +118,35 @@ def check(rec, disabled=()):
     if v:
         return v, reasons
 
+    # ---- onset vs report (Roel Schuurkes, 2026-12-23) --------------------------------
+    # The gates above asked whether somebody told us it was irreversible, never WHEN it
+    # became irreversible. A report at 10:04 is compatible with onset at 10:01 and with
+    # onset at 10:03; the withdrawal arrived at 10:02 and the two differ in verdict.
+    iv = obs.get("became_irreversible") or []
+    lo = iv[0] if len(iv) >= 1 else None
+    hi = iv[1] if len(iv) >= 2 else lo
+    w = rec.get("withdrawal_at")
+
+    # R1 a report time with no onset interval is not evidence about 10:02
+    v = rule("onset_unknown", lo is None, ASK,
+             "only_the_reported_time_is_known_not_the_onset")
+    if v:
+        return v, reasons
+
+    # R2 the onset begins after the withdrawal: the withdrawal was in time, and that is a
+    # definite no rather than an uncertainty (same asymmetry as T2)
+    v = rule("became_after", w is not None and lo is not None and lo > w, NOT_TOO_LATE,
+             "became_irreversible_after_the_withdrawal_so_the_withdrawal_was_in_time")
+    if v:
+        return v, reasons
+
+    # R3 the interval contains the withdrawal: both verdicts remain possible, and the record
+    # may not pick the one its own marker prefers
+    v = rule("straddles", w is not None and hi is not None and not (hi <= w), ASK,
+             "irreversibility_interval_straddles_the_withdrawal")
+    if v:
+        return v, reasons
+
     return TOO_LATE, []
 
 
@@ -154,6 +188,26 @@ CASES = [
     # near misses that must not be over-red
     ("N1 cancellable, but the marker is ours as well",
      g(cp_observation=obs(state="still_cancellable"), local_marker_only=True), NOT_TOO_LATE),
+
+    # ---- Roel's two cases, 2026-12-23 20:28 ------------------------------------------
+    # R1 the old P1, now retired: it carried a report time and no onset, and used to be
+    # TOO_LATE. It is the case Roel described, and under the new rule it cannot conclude.
+    ("R1 report time only, onset unknown (was P1)",
+     g(cp_observation=obs(became_irreversible=None)),
+     ("ASK", "onset_unknown", "only_the_reported_time_is_known_not_the_onset")),
+    ("R2 onset known by 10:01, withdrawal 10:02", g(), TOO_LATE),
+    ("R3 onset somewhere in 10:01..10:03, withdrawal 10:02",
+     g(cp_observation=obs(became_irreversible=[1001, 1003])),
+     ("ASK", "straddles", "irreversibility_interval_straddles_the_withdrawal")),
+    ("R4 onset begins 10:03, withdrawal 10:02",
+     g(cp_observation=obs(became_irreversible=[1003, 1004])),
+     ("NOT_TOO_LATE", "became_after",
+      "became_irreversible_after_the_withdrawal_so_the_withdrawal_was_in_time")),
+    # the report can even arrive before the withdrawal while the onset still straddles it:
+    # the report time decides nothing, which is the whole of Roel's question
+    ("R5 reported at 10:00, onset 10:01..10:03, withdrawal 10:02",
+     g(cp_observation=obs(reported_at=1000, became_irreversible=[1001, 1003])),
+     ("ASK", "straddles", "irreversibility_interval_straddles_the_withdrawal")),
 ]
 
 
