@@ -1,6 +1,6 @@
 # Verdict gates
 
-Twenty-two checks over a small set of agent-evidence drafts. No login, no network, no
+Twenty-four checks over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
@@ -13,7 +13,7 @@ crosswalk between this work and a four-value receiver adjudication, the separati
 verdict into four axes, the three-place predicate behind "too late", and closure basis with
 restore witness.
 
-Nine of the gates are new and were written after correspondents found defects in the
+Eleven of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -76,10 +76,27 @@ rules they check:
   operator can delete, and none carries an anchor the operator cannot withdraw. The self-audit
   is printed in the output, not softened: 0 of 4 conform. The passing case is the shape a fix
   must have, not a claim that the fix exists. Nine checks, five mutants, five killed.
+* `quant/gate_too_late.py` — "too late" is a claim about the counterparty's state, so it may be
+  concluded only from a signed counterparty observation, bound to this attempt and this order,
+  reporting the step irreversible, ordering strictly after the withdrawal on clocks with a
+  common basis. Missing, mismatched, unsigned, simultaneous, incomparable or pending all come
+  out ASK; a transfer still cancellable at the counterparty comes out NOT_TOO_LATE, which is a
+  definite no rather than uncertainty. Twelve checks, eight mutants, eight killed. It exists
+  because two readers named the same defect on the same day, from opposite directions: one's
+  own used-marker cannot establish another party's cancellation boundary.
+* `quant/gate_undetectable_restore.py` — the question of what tells a system that two histories
+  are indistinguishable when the trace of the loss was lost too. It cannot, from inside; so the
+  scheme must not ask it to detect loss. Release must depend on a value the restore cannot
+  produce, and a clean-history claim made from a store that could have been erased is
+  NOT_EVALUABLE rather than evidence. Nine checks, four mutants, four killed.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
 
-This is a self-run suite. It is not a conformance suite, not a certification, and no third
-party has executed it against this repository. Where a case is expected to fail, it is
+This is a self-run suite. It is not a conformance suite and not a certification. One scoped
+third-party replay exists and is described exactly: on 2026-12-23 an outside reader reran
+`gate_fresh_yes.py` at commit d541de8 on Linux / Python 3.13.5, all eight cases passed and all
+five mutations were detected, and reported that disabling nonce matching alone changed zero
+simulated payments to one. That covers one gate at one commit. It is not a replay of this
+suite and not a conformance finding for the drafts. Where a case is expected to fail, it is
 because the rule is meant to reject it, not because the implementation disagrees.
