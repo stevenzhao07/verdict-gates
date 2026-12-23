@@ -1,6 +1,6 @@
 # Verdict gates
 
-Twenty-five checks over a small set of agent-evidence drafts. No login, no network, no
+Twenty-seven checks over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
@@ -13,7 +13,7 @@ crosswalk between this work and a four-value receiver adjudication, the separati
 verdict into four axes, the three-place predicate behind "too late", and closure basis with
 restore witness.
 
-Twelve of the gates are new and were written after correspondents found defects in the
+Fourteen of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -97,6 +97,16 @@ rules they check:
   history is read after a restore we performed; the sequence expectation is nominal and never
   updated, so it can never fail. The tenth is aimed at our own position: NOT_EVALUABLE forever,
   presented as caution rather than as paralysis. Thirteen checks, ten mutants, ten killed.
+* `quant/gate_binding.py` — freshness is necessary and not sufficient. A fresh answer with a
+  live nonce can still be bound to another order, another scope or tenant, another action
+  digest, or an earlier attempt, and all four pass a freshness check. Seven checks, six
+  mutants, six killed. The case is a correspondent's; the defect class is the one we had
+  tested only at the level of the attempt, because that was the case we were given.
+* `quant/gate_effect_memory.py` — after dispatch, a prior attempt's effect is not this
+  attempt's commit, a late-appearing effect is not a final state, and a later "complete"
+  inventory may not erase an effect already seen. Completeness must be claimed with its
+  coverage; without that, "the inventory is complete" is an adjective and every omitted effect
+  disappears. Six checks, four mutants, four killed.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
