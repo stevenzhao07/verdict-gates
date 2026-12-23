@@ -1,6 +1,6 @@
 # Verdict gates
 
-Eighteen checks over a small set of agent-evidence drafts. No login, no network, no
+Nineteen checks over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
@@ -13,7 +13,7 @@ crosswalk between this work and a four-value receiver adjudication, the separati
 verdict into four axes, the three-place predicate behind "too late", and closure basis with
 restore witness.
 
-Five of the gates are new and were written after correspondents found defects in the
+Six of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -51,6 +51,13 @@ rules they check:
   (`restore_witness`). A rollback that reached the holder, observed by anyone but the
   holder, leaves two histories the record cannot separate, and then the only honest decision
   is not-evaluable rather than a permission. Fourteen checks, nine mutants, nine killed.
+* quant/gate_literal_compliance.py — the red team of the draft, written as records that
+  satisfy the words and defeat the point: a constant binding value, a counterparty clock the
+  acting party also operates, an order taken from the restorable log, a releaser calling its
+  own irreversible act idempotent, a skipped SHOULD with no reason recorded, an outside
+  receipt from a related runner, four dimensions with no policy named, an agreement
+  acknowledged by a counterparty the acting party operates, an expiry rule written per act,
+  and a mutant that removes nothing. Sixteen checks, twelve mutants, twelve killed.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
