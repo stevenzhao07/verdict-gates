@@ -36,6 +36,8 @@ GATES = [
     ("quant/gate_fresh_yes.py", "authority before the act"),
     ("quant/gate_vocab_crosswalk.py", "lab four-value crosswalk"),
     ("quant/gate_verdict_axes.py", "verdict axes separate"),
+    ("quant/gate_time_order.py", "too-late predicate"),
+    ("quant/gate_closure_basis.py", "closure basis and restore witness"),
 ]
 
 
