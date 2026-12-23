@@ -74,9 +74,9 @@ below was requested anonymously and returned 200 before it was written here.
   [lifecycle closure records](https://datatracker.ietf.org/doc/draft-zhao-lifecycle-closure-records/),
   [agent evidence profile](https://datatracker.ietf.org/doc/draft-zhao-agent-evidence-profile/).
 
-One more draft — on authority to dispatch being established before the act rather than
-recovered after it — is not listed here because it is not posted yet. It gets a line when
-it has a Datatracker page, not before.
+* [authority to dispatch](https://datatracker.ietf.org/doc/draft-zhao-dispatch-authority/00/)
+  — established before the act, not recovered after it. Posted 2026-12-23; the repository
+  above is listed on that draft's page as its submission resource.
 
 ## If a gate is wrong
 
