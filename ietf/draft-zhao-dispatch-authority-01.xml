@@ -238,6 +238,14 @@
         the system store is not a consumption record: the restore that motivates this whole
         document rewrites it, and a yes that can be un-used by a restore is a yes that lasts
         forever.</t>
+        <t>Freshness is necessary and is not sufficient. An answer authorises an attempt only
+        when it is bound to the same order, the same scope or tenant, the same action digest
+        and the same attempt, and when that binding is checked rather than assumed. Each of the
+        four can fail while the answer is fresh and carries a live nonce: a nonce shared across
+        orders, an answer issued for one tenant and presented in another, an answer for one
+        action digest presented for a different instruction, and an answer that survives the
+        renewal of the attempt it was issued for. An answer bound to three of the four is an
+        answer to a question nobody asked, and MUST be withheld.</t>
       </section>
 
       <section anchor="r2">
@@ -537,6 +545,8 @@
           <tr><td>R1 to R10, as machinery attacks</td><td>quant/gate_redteam_round2.py</td><td>14</td><td>10, all killed</td></tr>
           <tr><td>R3, as the six conditions for "too late"</td><td>quant/gate_too_late.py</td><td>12</td><td>8, all killed</td></tr>
           <tr><td>R11, as the world where loss is undetectable</td><td>quant/gate_undetectable_restore.py</td><td>9</td><td>4, all killed</td></tr>
+          <tr><td>R1, as binding to order, scope, digest and attempt</td><td>quant/gate_binding.py</td><td>7</td><td>6, all killed</td></tr>
+          <tr><td>effects after dispatch: memory and completeness</td><td>quant/gate_effect_memory.py</td><td>6</td><td>4, all killed</td></tr>
         </tbody>
       </table>
       <t>The gates are run by the authors. No outside party has executed them against this
