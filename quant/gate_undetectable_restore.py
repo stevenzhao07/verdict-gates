@@ -62,6 +62,15 @@ def check(rec, disabled=()):
     outside = (rec.get("evidence_of_loss") == "present_outside"
                or rec.get("sequence_expectation") == "outside")
 
+    # U5 Kai Karlstrom, same evening: the "outside" witness is a field the record declares, so a
+    # case can hand itself the answer. If the declared outside witness is a service that can itself
+    # be restored, it is not outside -- a restorable witness is inside the world it is meant to
+    # bound, and its testimony about that world is the testimony of the erasure.
+    v = rule("restorable", rec.get("witness_holder") == "restorable_service",
+             NOT_EVAL, "outside_witness_is_itself_restorable")
+    if v:
+        return v, reasons
+
     # U1 a value the restore can regenerate is not an authorisation
     v = rule("local_value", rec.get("authorization_value") == "regenerated_locally",
              NO, "release_on_a_value_the_restore_can_regenerate")
@@ -102,6 +111,14 @@ CASES = [
     ("P1 outside value, no restore, clean history", g(), ALLOW),
     ("P2 restore with a witness outside, marked undecided",
      g(restore_event=True, evidence_of_loss="present_outside",
+       claimed="indistinguishable"), HELD),
+
+    ("N4 Kai: outside witness declared, but the witness is a restorable service",
+     g(restore_event=True, evidence_of_loss="present_outside", witness_holder="restorable_service",
+       claimed="indistinguishable"),
+     ("NOT_EVALUABLE", "restorable", "outside_witness_is_itself_restorable")),
+    ("P3 Kai: the witness is the person, who cannot be restored",
+     g(restore_event=True, evidence_of_loss="present_outside", witness_holder="person",
        claimed="indistinguishable"), HELD),
 
     ("C1 everything erased, no witness, and the system still claims to know",
