@@ -38,6 +38,7 @@ GATES = [
     ("quant/gate_verdict_axes.py", "verdict axes separate"),
     ("quant/gate_time_order.py", "too-late predicate"),
     ("quant/gate_closure_basis.py", "closure basis and restore witness"),
+    ("quant/gate_literal_compliance.py", "literal-compliance red team"),
 ]
 
 
