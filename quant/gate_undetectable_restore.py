@@ -62,6 +62,16 @@ def check(rec, disabled=()):
     outside = (rec.get("evidence_of_loss") == "present_outside"
                or rec.get("sequence_expectation") == "outside")
 
+    # U6 Cesar's second challenge, same evening: the trace exists, but the acting party can forge
+    # it. A trace the acting party can manufacture is not evidence about the acting party; it is a
+    # field it fills in. This is the case the C2/N1 split does not obviously survive: N1 says an
+    # inside-only trace is not evidence, and this says an outside-shaped trace that the actor can
+    # generate is also not evidence, whatever it is labelled.
+    v = rule("trace_forgeable", rec.get("trace_forgeable_by_actor") is True,
+             NOT_EVAL, "trace_is_forgeable_by_the_acting_party")
+    if v:
+        return v, reasons
+
     # U5 Kai Karlstrom, same evening: the "outside" witness is a field the record declares, so a
     # case can hand itself the answer. If the declared outside witness is a service that can itself
     # be restored, it is not outside -- a restorable witness is inside the world it is meant to
@@ -152,6 +162,14 @@ CASES = [
     ("N2 outside expectation present, so the pair is knowable",
      g(restore_event=True, evidence_of_loss="none", sequence_expectation="outside",
        claimed="indistinguishable"), HELD),
+
+    ("C5 Cesar: a trace exists, but the acting party can forge it",
+     g(restore_event=True, evidence_of_loss="present_outside", trace_forgeable_by_actor=True,
+       claimed="clean_history"),
+     ("NOT_EVALUABLE", "trace_forgeable", "trace_is_forgeable_by_the_acting_party")),
+    ("P4 the same trace, not forgeable by the acting party",
+     g(restore_event=True, evidence_of_loss="present_outside", trace_forgeable_by_actor=False,
+       claimed="clean_history"), ALLOW),
 ]
 
 
