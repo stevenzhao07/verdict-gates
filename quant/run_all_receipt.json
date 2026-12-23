@@ -1,5 +1,5 @@
 {
- "when": "2026-12-23T19:02:02+0800",
+ "when": "2026-12-23T19:05:47+0800",
  "gates": [
   {
    "gate": "redteam/section_gate.py",
@@ -7,7 +7,7 @@
    "exit": 0,
    "checks": 7,
    "known_gaps": 0,
-   "ms": 59.6
+   "ms": 62.0
   },
   {
    "gate": "redteam/cite_gate.py",
@@ -15,7 +15,7 @@
    "exit": 0,
    "checks": 11,
    "known_gaps": 4,
-   "ms": 105.5
+   "ms": 109.1
   },
   {
    "gate": "pit_held_by/pit_held_by.py",
@@ -23,7 +23,7 @@
    "exit": 0,
    "checks": 12,
    "known_gaps": 0,
-   "ms": 58.9
+   "ms": 63.2
   },
   {
    "gate": "intel/competitor_gate.py",
@@ -31,7 +31,7 @@
    "exit": 0,
    "checks": 31,
    "known_gaps": 0,
-   "ms": 237.8
+   "ms": 245.3
   },
   {
    "gate": "crosswalk/crosswalk_gate.py",
@@ -39,7 +39,7 @@
    "exit": 0,
    "checks": 46,
    "known_gaps": 0,
-   "ms": 100.4
+   "ms": 161.9
   },
   {
    "gate": "anchoring/anchor_gate.py",
@@ -47,7 +47,7 @@
    "exit": 0,
    "checks": 6,
    "known_gaps": 0,
-   "ms": 103.5
+   "ms": 116.0
   },
   {
    "gate": "policy/field_policy_gate.py",
@@ -55,7 +55,7 @@
    "exit": 0,
    "checks": 17,
    "known_gaps": 0,
-   "ms": 94.0
+   "ms": 101.5
   },
   {
    "gate": "policy/vocab_gate.py",
@@ -63,7 +63,7 @@
    "exit": 0,
    "checks": 16,
    "known_gaps": 0,
-   "ms": 125.8
+   "ms": 133.5
   },
   {
    "gate": "policy/structure_gate.py",
@@ -71,7 +71,7 @@
    "exit": 0,
    "checks": 40,
    "known_gaps": 2,
-   "ms": 104.2
+   "ms": 117.3
   },
   {
    "gate": "policy/norm_gate.py",
@@ -79,7 +79,7 @@
    "exit": 0,
    "checks": 10,
    "known_gaps": 0,
-   "ms": 90.7
+   "ms": 104.1
   },
   {
    "gate": "policy/example_gate.py",
@@ -87,7 +87,7 @@
    "exit": 0,
    "checks": 18,
    "known_gaps": 0,
-   "ms": 95.2
+   "ms": 113.8
   },
   {
    "gate": "policy/reference_gate.py",
@@ -95,7 +95,7 @@
    "exit": 0,
    "checks": 12,
    "known_gaps": 0,
-   "ms": 100.4
+   "ms": 115.4
   },
   {
    "gate": "quant/gate_two_questions.py",
@@ -103,7 +103,7 @@
    "exit": 0,
    "checks": 8,
    "known_gaps": 0,
-   "ms": 106.0
+   "ms": 107.6
   },
   {
    "gate": "quant/gate_fresh_yes.py",
@@ -111,7 +111,7 @@
    "exit": 0,
    "checks": 8,
    "known_gaps": 0,
-   "ms": 165.4
+   "ms": 118.7
   },
   {
    "gate": "quant/gate_vocab_crosswalk.py",
@@ -119,7 +119,7 @@
    "exit": 0,
    "checks": 8,
    "known_gaps": 0,
-   "ms": 104.2
+   "ms": 112.2
   },
   {
    "gate": "quant/gate_verdict_axes.py",
@@ -127,7 +127,7 @@
    "exit": 0,
    "checks": 15,
    "known_gaps": 0,
-   "ms": 102.3
+   "ms": 110.7
   },
   {
    "gate": "quant/gate_time_order.py",
@@ -135,7 +135,7 @@
    "exit": 0,
    "checks": 13,
    "known_gaps": 0,
-   "ms": 103.2
+   "ms": 106.6
   },
   {
    "gate": "quant/gate_closure_basis.py",
@@ -143,7 +143,7 @@
    "exit": 0,
    "checks": 14,
    "known_gaps": 0,
-   "ms": 102.0
+   "ms": 107.5
   },
   {
    "gate": "quant/gate_literal_compliance.py",
@@ -151,12 +151,20 @@
    "exit": 0,
    "checks": 16,
    "known_gaps": 0,
-   "ms": 101.5
+   "ms": 106.5
+  },
+  {
+   "gate": "quant/gate_redteam_round2.py",
+   "label": "machinery red team",
+   "exit": 0,
+   "checks": 14,
+   "known_gaps": 0,
+   "ms": 103.2
   }
  ],
- "assertions": 308,
+ "assertions": 322,
  "known_gaps": 6,
- "wall_ms": 2062.6,
+ "wall_ms": 2318.4,
  "verdict": "ALL GREEN",
  "note": "self-run; no third party involved"
 }
