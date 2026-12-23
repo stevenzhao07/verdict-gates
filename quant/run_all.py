@@ -45,6 +45,8 @@ GATES = [
     ("quant/gate_too_late.py", "too-late, counterparty state"),
     ("quant/gate_undetectable_restore.py", "undetectable restore"),
     ("quant/gate_redteam_round3.py", "clause red team, round three"),
+    ("quant/gate_binding.py", "binding beyond freshness"),
+    ("quant/gate_effect_memory.py", "effect memory"),
 ]
 
 
