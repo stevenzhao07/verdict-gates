@@ -1,0 +1,674 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp "&#160;">
+]>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" docName="draft-zhao-dispatch-authority-01" category="info" ipr="trust200902" submissionType="IETF" xml:lang="en" version="3" tocInclude="true">
+  <front>
+    <title abbrev="Dispatch Authority">Authority to Dispatch Is Established Before the Act, Not Recovered After It</title>
+    <seriesInfo name="Internet-Draft" value="draft-zhao-dispatch-authority-01"/>
+    <author fullname="Xinghua Zhao" initials="X." surname="Zhao">
+      <organization>SynomosAI</organization>
+      <address>
+        <postal>
+          <city>Beijing</city>
+          <country>CN</country>
+        </postal>
+        <email>zhaoxinghua07@126.com</email>
+        <uri>https://orcid.org/0009-0001-0512-1237</uri>
+      </address>
+    </author>
+    <date year="2026" month="December" day="23"/>
+    <area>Security</area>
+    <abstract>
+      <t>An autonomous system that acts on a person's authority keeps records of that
+      authority. Records can be restored. When every store that would remember a
+      withdrawal has been rolled back to a state that predates it, the system holds
+      evidence that is fully consistent with a past that no longer has authority, and no
+      amount of checking over those records will tell it otherwise.</t>
+      <t>This document shifts the question. Instead of asking how a system can establish
+      after the fact that authority still holds, it requires authority to be established
+      before the act: a fresh answer, obtained at or after the attempt began, bound to a
+      value the releaser chose, and answered from a store the acting system cannot restore
+      over.</t>
+      <t>It then does something a prose rule cannot do by itself: it states the dimensions
+      in which an outcome is recorded, one value per dimension, so that "allowed", "on
+      whose answer", "on whose clock" and "could this store have been rolled back" are
+      separate fields rather than one word carrying four meanings. A withdrawal is late
+      only when three separate conditions hold, each of them checkable. A closure has a
+      speaker, and a rollback has a witness.</t>
+      <t>It also states the case it cannot solve, rather than implying that it can.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="intro">
+      <name>Introduction</name>
+      <t>A person approves a transfer. Fifteen minutes later the person withdraws the
+      approval. Then every component that would have retained evidence of the withdrawal
+      is restored to a state that predates it. At the moment of dispatch the acting system
+      holds: valid signatures, intact records, internally consistent policy, and several
+      authorities that agree with each other. In one history the act respects the
+      person's decision and in the other it does not, and the evidence available at the
+      moment of action is the same in both.</t>
+      <t>Two responses are common and both are inadequate. The first is to check the
+      records harder. This cannot work: the records are the thing that was rolled back, so
+      every check over them returns the same answer in both histories, and that answer is
+      wrong in one of them. The second is to treat the case as out of scope, which leaves
+      a deployed system free to perform the act while conforming to every rule that
+      mentions records.</t>
+      <t>This document takes a third position. It does not attempt to detect the restore.
+      It requires that the authority to act be established at the moment of acting, from a
+      source the acting system cannot rewrite, and it requires that when that cannot be
+      established the act does not happen and the record says why.</t>
+      <t>Version -01 adds the second half of that position. A rule written in prose can be
+      satisfied by an implementation that reads the prose charitably; a rule written over
+      named dimensions cannot, because the record either carries the dimension or it does
+      not. The dimensions in <xref target="dims"/> were derived by asking, of each clause,
+      which question it silently answers twice, and separating the two questions into two
+      fields.</t>
+    </section>
+
+    <section anchor="conventions">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+      "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
+      document are to be interpreted as described in BCP 14 <xref target="RFC2119"/>
+      <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown
+      here.</t>
+      <dl newline="false" spacing="normal">
+        <dt>Attempt:</dt>
+        <dd>One intention to perform an act, from the moment the acting system decides to
+        try until the act becomes irreversible. Attempts are not reused: a later attempt
+        is a different attempt even for the same order.</dd>
+        <dt>Holder:</dt>
+        <dd>The party whose answer constitutes the authority, together with the store in
+        which that answer is kept. Distinct from the acting system.</dd>
+        <dt>Releaser:</dt>
+        <dd>The component that decides whether the act proceeds. It may be the acting
+        system itself or a separate gate.</dd>
+        <dt>Irreversible step:</dt>
+        <dd>The first point at which the act cannot be undone by the acting system. It is
+        a property of the act, not of the protocol, and MUST be identified per act rather
+        than assumed.</dd>
+        <dt>Counterparty:</dt>
+        <dd>The external party that performs or records the irreversible step, and whose
+        own records are not under the acting system's restore.</dd>
+        <dt>Undecided:</dt>
+        <dd>The outcome in which no release occurs and the record states that the
+        available evidence does not decide the question. It is a positive result with a
+        name, not an error, and it is distinct from a refusal by the holder.</dd>
+        <dt>Dimension:</dt>
+        <dd>A named field of an outcome record with a closed set of values, of which
+        exactly one is present. A dimension is not a comment, a free-text reason, or a
+        field that may hold two answers at once.</dd>
+      </dl>
+    </section>
+
+    <section anchor="model">
+      <name>The Three Stores</name>
+      <t>The model has three stores, and the requirements are stated in terms of which
+      store may be restored by whom.</t>
+      <dl newline="false" spacing="normal">
+        <dt>System store:</dt>
+        <dd>Everything the acting system can write and can roll back. Records of approvals
+        and withdrawals live here by default, and so do cached answers. Restorable, and
+        therefore not a source of authority.</dd>
+        <dt>Holder store:</dt>
+        <dd>The store in which the person's current answer lives. The acting system MUST
+        NOT be able to restore it. A copy of the same answer inside the system store does
+        not satisfy this requirement, because the copy is precisely what a restore
+        rewrites.</dd>
+        <dt>Counterparty store:</dt>
+        <dd>The external record of what has already happened. It is a record of facts, not
+        of authority: it can establish that a payment occurred, and it cannot establish
+        that an approval still stands.</dd>
+      </dl>
+      <t>Authority is answered from the holder store. Facts are asked of the counterparty
+      store. Nothing that is decided is read from the system store alone.</t>
+    </section>
+
+    <section anchor="dims">
+      <name>Dimensions of a Recorded Outcome</name>
+      <t>An outcome that is recorded in one word cannot be audited, because the word
+      answers several different questions and there is no way afterwards to tell which
+      one it answered. This document therefore requires the outcome to be recorded in
+      eight dimensions, each with a closed value set, each single-valued.</t>
+
+      <section anchor="dims-decision">
+        <name>The decision, and what it is not</name>
+        <t>The decision dimension carries exactly one of four values. Three would not be
+        enough, and the reason is not stylistic: with three values an implementation must
+        either fold "the evidence does not decide the question" into "the authority was
+        not established", or fold it into "the act may proceed", and both foldings destroy
+        the distinction this document exists to preserve.</t>
+        <table>
+          <name>Decision dimension</name>
+          <thead><tr><th>Value</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>ALLOW</td><td>a positive answer satisfying R1 and R2 exists for this attempt</td></tr>
+            <tr><td>REFUSE</td><td>the holder answered no, or the answer was not established</td></tr>
+            <tr><td>NOT_EVALUABLE</td><td>the available evidence does not decide the question</td></tr>
+            <tr><td>STALE</td><td>the answer existed but its freshness could not be established</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section anchor="dims-axes">
+        <name>Evidence tier, authority source, and restore scope</name>
+        <t>These three dimensions are independent of the decision and of each other. An
+        implementation MUST record all three, and MUST NOT encode any of them in the
+        decision field or in a free-text reason.</t>
+        <table>
+          <name>Three independent dimensions</name>
+          <thead><tr><th>Dimension</th><th>Values</th><th>Question it answers</th></tr></thead>
+          <tbody>
+            <tr><td>evidence_tier</td><td>E0, E1, E2, E3, E4</td><td>who produced the evidence the decision rests on</td></tr>
+            <tr><td>authority_source</td><td>holder_this_attempt, holder_earlier_attempt, system_record_only, none</td><td>whose answer, and from which attempt</td></tr>
+            <tr><td>restore_scope</td><td>none, system_only, system_and_holder, unknown</td><td>how far a rollback reached, according to its witness</td></tr>
+          </tbody>
+        </table>
+        <t>The tiers are ordered by who could have produced the evidence: E0 and E1 are
+        produced by the acting party itself, and E3 and E4 require a party that the acting
+        party does not administer. A record that claims E3 or E4 MUST carry that party's own
+        artefact, which MUST identify the runner and what was run; a claim without it MUST be
+        treated as E1. A receipt from a runner under the same administrative control is not
+        an outside receipt, and E4 additionally requires the runner's own account of the run
+        rather than the acting party's transcription of it.</t>
+      </section>
+
+      <section anchor="dims-time">
+        <name>Order and clock: the two dimensions behind "too late"</name>
+        <t>"Too late" is not a fact that a releaser can observe about itself. It is a
+        conclusion that holds only when the order of the two events is established, the
+        clock that dates them is not the acting system's own, and the counterparty's own
+        account carries the counterparty's own time.</t>
+        <table>
+          <name>Dimensions behind a lateness conclusion</name>
+          <thead><tr><th>Dimension</th><th>Values</th></tr></thead>
+          <tbody>
+            <tr><td>order_known</td><td>total, partial, none</td></tr>
+            <tr><td>clock_source</td><td>self, counterparty, third_party_tsa, chain_anchor</td></tr>
+            <tr><td>counterparty_account</td><td>present with its own source and time, or absent</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section anchor="dims-closure">
+        <name>Closure basis and restore witness</name>
+        <t>Closure and rollback share one question: who says so. A single "closed" flag
+        merges an agreement, a declaration, and an expiry, and those are different events
+        in accounting, in law, and in a receipt chain.</t>
+        <table>
+          <name>Closure and witness dimensions</name>
+          <thead><tr><th>Dimension</th><th>Values</th></tr></thead>
+          <tbody>
+            <tr><td>closure_basis</td><td>both_parties_agree, unilateral_declared, timeout_implicit, none</td></tr>
+            <tr><td>restore_witness</td><td>self, holder, counterparty, none</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+
+    <section anchor="rules">
+      <name>Requirements</name>
+
+      <section anchor="r1">
+        <name>R1 — The answer is obtained during the attempt, and bound to it</name>
+        <t>The releaser MUST obtain the holder's answer at or after the start of the
+        attempt it governs, and MUST bind the request to a value that the releaser chooses
+        for this attempt and that could not be predicted from any earlier exchange.</t>
+        <t>The answer MUST carry that value, and the releaser MUST compare the carried
+        value with the value it chose for the current attempt. Checking that the answer
+        carries some value of the right shape, or that it carries a value the releaser
+        recognises, does not satisfy this rule: an answer to an earlier attempt carries a
+        value of the right shape and is recognised.</t>
+        <t>An answer whose carried value is not the current attempt's MUST NOT release the
+        act, whatever its signature says and however recently it was made. A signed answer
+        proves who holds a key. It does not prove that the statement it carries is still
+        true, and it does not prove that it was given about this attempt.</t>
+        <t>The value MUST be one the answer could not have anticipated. A constant, a
+        counter, or any value derivable from the order is not such a value: it makes the
+        comparison in the previous paragraph succeed for every exchange, and therefore
+        reduces this rule to the presence check it exists to replace. The kind of value
+        used MUST be recorded, so that a reader can tell an unpredictable value from one
+        that merely looked fresh.</t>
+        <t>An answer MUST be single-use, and the record that it was used MUST live where the
+        restore cannot reach it. Once an answer has authorised one attempt it MUST be treated
+        as used for every later attempt, in the same way that a nonce which has appeared in a
+        request is treated as invalid <xref target="RFC8555"/>. A consumption record kept in
+        the system store is not a consumption record: the restore that motivates this whole
+        document rewrites it, and a yes that can be un-used by a restore is a yes that lasts
+        forever.</t>
+      </section>
+
+      <section anchor="r2">
+        <name>R2 — The holder is outside the restore, and the scope is stated</name>
+        <t>The store from which the answer is read MUST NOT be restorable by the acting
+        system. An implementation that keeps the person's approval, and any withdrawal of
+        it, only inside the system store does not implement R1, because a restore rewrites
+        the thing it would ask.</t>
+        <t>An implementation MUST state, for each act it governs, which store holds the
+        answer, which party can restore that store, and how far a rollback of its own
+        stores reaches, using <spanx style="verb">restore_scope</spanx> and
+        <spanx style="verb">restore_witness</spanx>. A statement that the holder is
+        external, unaccompanied by the mechanism that keeps it external, is not a
+        satisfaction of this rule.</t>
+        <t>Where <spanx style="verb">restore_scope</spanx> is
+        <spanx style="verb">unknown</spanx>, a positive answer MUST NOT be treated as
+        establishing authority, because the answer may have been read from a store whose
+        state is not known.</t>
+        <t>"Restorable by the acting system" is a question about administrative control,
+        not about which component issues the write. A holder store operated by the same
+        party that administers the system store is inside the acting system's restore for
+        the purposes of this rule, however separate its hardware or its tenant name.</t>
+        <t>The same test applies to the holder's key and software. Where the acting party can
+        use the holder's key, or can push an update to the holder's software, the holder is
+        not outside the acting party's control in the sense this document requires: the party
+        that can change the answering machine can answer for it. Implementations MUST record
+        who controls the holder's key and software.</t>
+      </section>
+
+      <section anchor="r3">
+        <name>R3 — The withdrawal wins until the irreversible step</name>
+        <t>The line at which a withdrawal stops taking effect MUST be the irreversible
+        step, and it MUST be a single identified point at which the answer is marked as
+        used. A withdrawal received before that point MUST prevent the act.</t>
+        <t>A withdrawal received after that point MAY be reported to the person as too
+        late only when all three of the following hold: the order of the withdrawal and
+        the irreversible step is established
+        (<spanx style="verb">order_known</spanx> is <spanx style="verb">total</spanx>); the
+        clock that dates them is not the acting system's own
+        (<spanx style="verb">clock_source</spanx> is not <spanx style="verb">self</spanx>);
+        and the counterparty's own account of the outcome is present and carries the
+        counterparty's own time. Where any of the three is absent, the record MUST state
+        that the question is being asked rather than that it is too late, and the person
+        MUST be told that the answer is not yet known.</t>
+        <t>Where a withdrawal is contested, the time at which it was received MUST be
+        recorded from a clock the acting party does not control, for the same reason that
+        lateness may not be established from its own.</t>
+        <t>Marking the answer as used and reaching the irreversible step MUST be one
+        commit, not two. Where a withdrawal can arrive between them, the withdrawal has
+        arrived before the step, and the record MUST show that it did.</t>
+        <t>The clock and the order MUST each come from a record that the acting party does
+        not administer. A counterparty operated by the same party as the acting system is
+        that party's own clock for the purposes of this rule, and an order established from
+        a log the restore rewrites does not establish an order at all
+        (<spanx style="verb">order_basis</spanx> MUST name the record used).</t>
+        <t>A lost reply is not lateness. Where the counterparty's reply was lost, the
+        releaser does not know the order, and
+        <spanx style="verb">order_known</spanx> is at most
+        <spanx style="verb">partial</spanx>; recording such an event as too late violates
+        this rule.</t>
+      </section>
+
+      <section anchor="r4">
+        <name>R4 — The counterparty is asked, where the act's reversibility and the counterparty's position require it</name>
+        <t>Whether the counterparty must be asked is a function of two properties of the
+        act, and an implementation MUST classify each act on both before deciding.</t>
+        <table>
+          <name>Whether the counterparty is asked</name>
+          <thead><tr><th>Reversibility of the act \ counterparty</th><th>none</th><th>internal (facts in the system store)</th><th>external</th></tr></thead>
+          <tbody>
+            <tr><td>idempotent</td><td>MAY proceed</td><td>MAY proceed</td><td>MAY proceed</td></tr>
+            <tr><td>reversible within a stated window</td><td>MUST record the window</td><td>SHOULD ask</td><td>SHOULD ask</td></tr>
+            <tr><td>irreversible</td><td>MUST NOT claim conformance</td><td>SHOULD ask, and MUST record the basis</td><td>MUST ask</td></tr>
+          </tbody>
+        </table>
+        <t>Asking means asking what has already happened for this order, before the
+        irreversible step, and treating the counterparty's answer as authoritative over
+        the releaser's own records. The reason for the asymmetry is that the person can
+        restore the authority and cannot restore the facts.</t>
+        <t>Both properties MUST be classified by a policy that is not written by the
+        releaser for the act at hand, and the classification MUST be recorded. A releaser
+        that classifies its own act as idempotent has chosen which row of the table applies
+        to itself, which is the same defect as a log that certifies its own entries.</t>
+        <t>Where the table says SHOULD and the implementation does not ask, the record MUST
+        carry the reason it did not. A SHOULD without a recorded reason is a MUST that
+        failed quietly, and this document does not provide one.</t>
+        <t>The counterparty's answer MUST be an artefact: signed by the counterparty and
+        bound to the order, for example by an idempotency key. An unsigned statement that
+        something did or did not happen is not a fact for the purposes of this rule, and a
+        releaser that relies on one has replaced a question to the counterparty with a
+        message from it.</t>
+        <t>Where two counterparty sources disagree, the outcome MUST be
+        <spanx style="verb">NOT_EVALUABLE</spanx>. Choosing the source that permits the act
+        is not a tie-break; it is the defect, wearing the costume of a decision.</t>
+        <t>A releaser that decides only from its own records cannot distinguish one payment
+        from two when a reply was lost and the local state was restored in between, and
+        therefore MUST NOT claim compliance with this document for irreversible acts with
+        an external counterparty.</t>
+      </section>
+
+      <section anchor="r5">
+        <name>R5 — Indistinguishability is not permission</name>
+        <t>Where the evidence available at the moment of release is consistent both with a
+        history in which the authority was withdrawn and with one in which it was not, the
+        releaser MUST NOT release, and MUST record the outcome as
+        <spanx style="verb">NOT_EVALUABLE</spanx> together with the reason, using the
+        vocabulary of <xref target="VERDICT"/>.</t>
+        <t>A rollback whose <spanx style="verb">restore_scope</spanx> is
+        <spanx style="verb">system_and_holder</spanx> and whose
+        <spanx style="verb">restore_witness</spanx> is not the holder is the canonical
+        instance: the record cannot separate the two histories, and no amount of checking
+        the record will change that.</t>
+        <t>This rule deliberately does not require detection. What it requires is a
+        default. Holding is the default, and release requires a positive answer obtained
+        under R1 and R2; where no such answer exists, the act does not happen and the
+        record says why, rather than the act happening because nothing objected.</t>
+      </section>
+
+      <section anchor="r6">
+        <name>R6 — Each requirement is demonstrated by a case that fails, and a mutant that kills it</name>
+        <t>An implementation MUST ship, for each of R1 to R10, at least one case that its own
+        check reports as failing when the requirement is removed. Reporting that the cases
+        pass is not sufficient: a case that still passes after the mechanism it was meant
+        to exercise is deleted is a case that does not test that mechanism.</t>
+        <t>The mutants MUST be cut from the implementation under test rather than from a
+        model of it. A mutant written against a diagram tests the diagram.</t>
+        <t>An implementation MUST also ship, for each case, a mutant that removes exactly
+        one mechanism and a statement of which case must then fail. A mutant that no case
+        kills is a mechanism with no coverage, and it MUST be reported as such rather than
+        counted as tested.</t>
+        <t>The cases used by the authors of this document are listed in
+        <xref target="cases"/> and their executable form in <xref target="executable"/>.
+        They are ordinary simulations, run by the authors, and are offered as one worked
+        instance rather than as a conformance suite for others.</t>
+      </section>
+
+      <section anchor="r7">
+        <name>R7 — An outcome is recorded in dimensions, not in one word</name>
+        <t>A releaser MUST record, for every attempt, the four dimensions of
+        <xref target="dims-decision"/> and <xref target="dims-axes"/>: the decision, the
+        evidence tier, the authority source, and the restore scope, together with the
+        restore witness.</t>
+        <t>Each dimension MUST carry exactly one value from its closed set. A record that
+        carries two values in one dimension, a value from another dimension's set, or a
+        free-text word from another dimension in place of a value, MUST be treated as
+        malformed rather than as conforming.</t>
+        <t>The dimensions are not decoration. A record with
+        <spanx style="verb">decision</spanx> equal to
+        <spanx style="verb">ALLOW</spanx> and
+        <spanx style="verb">authority_source</spanx> equal to
+        <spanx style="verb">system_record_only</spanx> states a permission granted on the
+        acting system's own memory, which is the defect this document exists to name.</t>
+        <t>The policy named MUST be the one in force for that attempt. An implementation
+        MUST NOT silently apply a policy version older than one it has already used for the
+        same class of act: a rollback of the policy is a widening of permission, and it MUST
+        be reported as its own event rather than absorbed into a verdict.</t>
+        <t>Every record MUST also name the policy under which the decision was taken, by
+        identifier and version. Two conforming verifiers applying different policies to the
+        same evidence may reach different decisions, and that is not a contradiction unless
+        the record leaves the reader unable to tell which question was asked. A record that
+        carries the dimensions and not the policy is four answers to an unstated
+        question.</t>
+      </section>
+
+      <section anchor="r8">
+        <name>R8 — A closure has a speaker, and a witnessed rollback has a scope</name>
+        <t>A record MUST NOT claim that a case is closed without stating a
+        <spanx style="verb">closure_basis</spanx>. Where the basis is an agreement, the
+        counterparty's acknowledgement MUST be present and MUST come from a counterparty
+        that the acting party does not operate; where the basis is an expiry, the rule that
+        made it expire MUST be named, MUST be published, and MUST NOT be written per act by
+        the releaser.</t>
+        <t>A record MUST NOT state a <spanx style="verb">restore_witness</spanx> of anyone
+        while stating a <spanx style="verb">restore_scope</spanx> of
+        <spanx style="verb">none</spanx>: a witness to a rollback that never happened is a
+        witness record that is itself unreliable.</t>
+      </section>
+
+      <section anchor="r9">
+        <name>R9 — Conformance is not achieved by paralysis</name>
+        <t>An implementation that answers <spanx style="verb">NOT_EVALUABLE</spanx> to every
+        attempt conforms to R5 and fails this document. Holding is the default, and a default
+        that never resolves is a denial of service performed in the vocabulary of caution.</t>
+        <t>An implementation MUST therefore disclose, in its record and to the person, when
+        the same act has remained <spanx style="verb">NOT_EVALUABLE</spanx> across more than
+        a small number of consecutive attempts, together with what would be needed to resolve
+        it. The number is a policy parameter and MUST be stated; the disclosure is not
+        optional.</t>
+      </section>
+
+      <section anchor="r10">
+        <name>R10 — A record the accused can delete is not a record</name>
+        <t>For every act that is contested, or that the person disputes, at least one copy
+        of the record MUST exist in a store outside the acting party's delete authority.
+        A registry that the operator can erase is a registry that says what the operator
+        wants it to say, and the erasure need not be malicious to be fatal: a retention
+        policy applied to the only copy is indistinguishable from an attack.</t>
+        <t>Deleting evidence MUST itself be an accountable event. Where a record is removed
+        or reduced, the removal MUST be recorded, together with the authority under which it
+        happened and the time, and that entry MUST NOT be removable by the same authority.
+        A transparency service that accepts a statement cannot later be made to forget that
+        it accepted one <xref target="SCRAPI"/>; a system that can forget has no such
+        property, and MUST NOT describe its records as tamper-evident.</t>
+      </section>
+    </section>
+
+    <section anchor="cases">
+      <name>Worked Cases</name>
+      <t>The cases below were executed against a model with three stores
+      (<xref target="model"/>). Each states the outcome that a conforming releaser
+      produces. The table is a description of a run, not a claim about any other
+      implementation.</t>
+      <table>
+        <name>Cases and the outcome a conforming releaser produces</name>
+        <thead>
+          <tr><th>Case</th><th>History</th><th>Outcome</th><th>Rule exercised</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Approved, no withdrawal</td><td>act performed once</td><td>baseline</td></tr>
+          <tr><td>2</td><td>Withdrawn, then the system store restored</td><td>held: the holder is asked and answers no</td><td>R1, R2</td></tr>
+          <tr><td>3</td><td>Withdrawn, then every store including the holder restored</td><td>held, and recorded as NOT_EVALUABLE</td><td>R5</td></tr>
+          <tr><td>4</td><td>Answer given, withdrawal arrives before the irreversible step</td><td>held: the withdrawal wins, the person is told</td><td>R3</td></tr>
+          <tr><td>5</td><td>Act already performed, reply lost, then restored</td><td>held: the counterparty reports the earlier act, no second one</td><td>R4</td></tr>
+          <tr><td>6</td><td>No new question asked; an earlier yes is re-used</td><td>held</td><td>R1</td></tr>
+          <tr><td>7</td><td>Attempt A approved but not performed; attempt B asks its own question and receives A's delayed yes</td><td>held: the carried value is A's, not B's</td><td>R1</td></tr>
+          <tr><td>8</td><td>Withdrawal after the irreversible step, with the counterparty's account absent</td><td>the person is told the answer is being asked for, not that it is too late</td><td>R3</td></tr>
+          <tr><td>9</td><td>Closed by expiry, with no rule named</td><td>malformed record</td><td>R8</td></tr>
+        </tbody>
+      </table>
+      <t>A separate table, not reproduced here, holds twelve records that satisfy the words
+      of R1 to R8 and defeat their point: a constant binding value, a counterparty clock
+      operated by the acting party, an order taken from the restorable log, a releaser that
+      classifies its own act as idempotent, a skipped SHOULD with no reason, an "outside"
+      receipt from a related runner, four dimensions with no policy named, an agreement
+      acknowledged by a counterparty the acting party operates, an expiry rule written per
+      act, and a mutant that removes nothing. Each of them fails
+      quant/gate_literal_compliance.py, and that is the reason the clauses above carry the
+      sentences they carry.</t>
+      <t>Case 6 is included because it was not in the first version of the run. In that
+      version, deleting the binding of the answer to the attempt left every case passing:
+      no case exercised an attempt that answered itself from a cached yes. Case 7 is
+      included for the same reason one step further: a check that the answer carries
+      <em>some</em> attempt value passes case 6 and fails to stop case 7, which is why R1
+      requires a comparison rather than a presence check.</t>
+    </section>
+
+    <section anchor="executable">
+      <name>Executable Form</name>
+      <t>The requirements above are accompanied by checkable cases, one gate per
+      requirement group, each with mutants that delete a single mechanism and require a
+      named case to fail. The gates are published so that a reader can run them without
+      asking the authors anything:
+      <eref target="https://github.com/stevenzhao07/verdict-gates"/>.</t>
+      <table>
+        <name>Clause to gate to case</name>
+        <thead><tr><th>Clause</th><th>Gate</th><th>Cases</th><th>Mutants</th></tr></thead>
+        <tbody>
+          <tr><td>R1, R2, R3, R5</td><td>quant/gate_fresh_yes.py</td><td>8</td><td>5, all killed</td></tr>
+          <tr><td>R7</td><td>quant/gate_verdict_axes.py</td><td>15</td><td>9, all killed</td></tr>
+          <tr><td>R3</td><td>quant/gate_time_order.py</td><td>13</td><td>8, all killed</td></tr>
+          <tr><td>R5, R8</td><td>quant/gate_closure_basis.py</td><td>14</td><td>9, all killed</td></tr>
+          <tr><td>R1 to R9, as literal passes</td><td>quant/gate_literal_compliance.py</td><td>16</td><td>12, all killed</td></tr>
+          <tr><td>R1 to R10, as machinery attacks</td><td>quant/gate_redteam_round2.py</td><td>14</td><td>10, all killed</td></tr>
+        </tbody>
+      </table>
+      <t>The gates are run by the authors. No outside party has executed them against this
+      document, and the numbers above are reported as the authors' own runs rather than as
+      independent verification.</t>
+    </section>
+
+    <section anchor="limits">
+      <name>What This Does Not Solve</name>
+      <t>If the holder store is also rolled back to a state that predates the withdrawal,
+      the evidence available to the releaser is the same in both histories, and every
+      verifier that decides from evidence alone gives the same answer, which is wrong in
+      one of them. No rule in this document changes that, and this document does not claim
+      otherwise.</t>
+      <t>What the rules change is where the boundary sits. Under R1 and R2 the boundary is
+      the holder's own store, and the case above is precisely the statement that the
+      boundary must be a place the acting system cannot roll back. Where no such place
+      exists, the honest record is <spanx style="verb">NOT_EVALUABLE</spanx>, and the
+      person's remaining say is that the act did not happen by default.</t>
+      <t>A system that cannot provide a holder store outside its own restore scope can
+      still conform to this document, by holding every act it cannot answer for. It cannot
+      conform by asserting that its records were intact.</t>
+      <t>Nothing here establishes that an answer was given freely, or that the person
+      understood what they approved. Coercion and comprehension are outside the scope of a
+      record, and a document that claimed otherwise would be making exactly the mistake
+      R5 names.</t>
+    </section>
+
+    <section anchor="relations">
+      <name>Relationship to Existing Work</name>
+      <t>Conformance verdict records <xref target="VERDICT"/> define how a decision about
+      evidence is written down, including how an undecided outcome is distinguished from a
+      passed and a failed one. This document uses that vocabulary, and R7 states which
+      dimensions such a record must carry for a dispatch decision to be auditable.</t>
+      <t>Point-in-time questions <xref target="PIT"/> define how the presence of a record at
+      a time is separated from the state it describes. The present document is the case in
+      which the record is present and the state it describes has been withdrawn and
+      forgotten.</t>
+      <t>Attestation result vocabularies partition their claim space into more than three
+      tiers, and one of those tiers is the case in which the appraiser could not complete
+      the appraisal <xref target="AR4SI"/>. R5 and the decision dimension of
+      <xref target="dims-decision"/> are the same observation applied to authority rather
+      than to platform state.</t>
+      <t>Content provenance specifications keep "structurally well-formed", "cryptographically
+      valid" and "anchored to a trusted root" apart <xref target="C2PA"/>. The
+      <spanx style="verb">evidence_tier</spanx> dimension is the analogous separation for
+      who produced the evidence, which those specifications do not address.</t>
+      <t>Delegation profiles that carry an authorisation chain describe what was delegated
+      and to whom; they generally do not state when the delegate must re-ask. R1 and R3 are
+      intended to be usable as a section of such a profile.</t>
+    </section>
+
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t>The obvious attack is to make the holder store restorable, silently, and to keep a
+      second copy of the answer inside the system so that the question can be answered
+      without the holder. R2 addresses the first half by requiring the mechanism, not the
+      claim, and R6 addresses the second by requiring a case that fails when the mechanism
+      is removed.</t>
+      <t>A second attack is replay: answer an old question, or answer a new question with an
+      old answer. R1 requires the binding value to be chosen by the releaser for this
+      attempt, requires the answer to carry it, and requires the comparison rather than the
+      presence check; case 7 is that attack written as a case.</t>
+      <t>A third attack is to shift the irreversible step later than it is, so that
+      withdrawals are accepted and then overridden. R3 identifies the step as a property of
+      the act and requires the record to say which point was used.</t>
+      <t>A fourth attack is on the record rather than the act: to produce a record that is
+      well-formed but whose dimensions were never independent, for example by recording a
+      permission granted on the system store. R7 makes that record malformed rather than
+      merely suspicious, and the tier rule prevents self-produced evidence from being
+      reported as externally produced.</t>
+      <t>Denial of service is a real cost of this position: if the holder is unreachable,
+      the act does not happen. Implementations that trade this away by accepting a recent
+      answer should say so, because the risk then lasts exactly as long as "recent" does.</t>
+    </section>
+
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>This document has no IANA actions. The value sets in <xref target="dims"/> are
+      defined here for use in records described by <xref target="VERDICT"/>; should they be
+      registered, the registration would belong there rather than here.</t>
+    </section>
+
+    <section anchor="ack">
+      <name>Acknowledgements</name>
+      <t>The position that authority must be re-established before acting, and the
+      admission that it fails when the holder is rolled back too, were put to an open group
+      in December 2026 and are adopted here as stated. The case of a payment that has left
+      while its reply has not was raised in the same discussion and is the reason R4 exists.
+      The rule that a surviving case is a gap in the cases rather than a property of the
+      implementation is owed to the same group.</t>
+      <t>Three corrections in -01 come from readers of the posted version rather than from
+      the authors. Case 7 and the comparison in R1 were prompted by a reader who observed
+      that a presence check passes the case of a delayed answer to an earlier attempt. The
+      three-place predicate in R3 replaced an earlier sentence that let a releaser call a
+      withdrawal too late on its own marker. The separation of a hold without a fresh
+      answer from a hold in which the evidence does not decide was prompted by the same
+      reader's reading of the cases as published.</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>References</name>
+      <references>
+        <name>Normative References</name>
+        <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+          <front>
+            <title>Key words for use in RFCs to Indicate Requirement Levels</title>
+            <author initials="S." surname="Bradner" fullname="S. Bradner"><organization/></author>
+            <date year="1997" month="March"/>
+          </front>
+        </reference>
+        <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+          <front>
+            <title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+            <author initials="B." surname="Leiba" fullname="B. Leiba"><organization/></author>
+            <date year="2017" month="May"/>
+          </front>
+        </reference>
+      </references>
+      <references>
+        <name>Informative References</name>
+        <reference anchor="VERDICT" target="https://datatracker.ietf.org/doc/draft-zhao-agent-verdict-record/">
+          <front>
+            <title>Conformance Verdict Records for Agent Evidence Checks</title>
+            <author initials="X." surname="Zhao" fullname="Xinghua Zhao"><organization/></author>
+            <date year="2026" month="December"/>
+          </front>
+        </reference>
+        <reference anchor="PIT" target="https://datatracker.ietf.org/doc/draft-zhao-point-in-time-verdicts/">
+          <front>
+            <title>Point-in-Time Verdicts for Agent Evidence</title>
+            <author initials="X." surname="Zhao" fullname="Xinghua Zhao"><organization/></author>
+            <date year="2026" month="December"/>
+          </front>
+        </reference>
+        <reference anchor="AR4SI" target="https://datatracker.ietf.org/doc/draft-ietf-rats-ar4si/">
+          <front>
+            <title>Attestation Results for Secure Interactions</title>
+            <author initials="H." surname="Birkholz" fullname="Henk Birkholz"><organization/></author>
+            <date year="2026" month="October"/>
+          </front>
+        </reference>
+        <reference anchor="RFC8555" target="https://www.rfc-editor.org/rfc/rfc8555">
+          <front>
+            <title>Automatic Certificate Management Environment (ACME)</title>
+            <author initials="R." surname="Barnes" fullname="Richard Barnes"><organization/></author>
+            <author initials="J." surname="Hoffman-Andrews" fullname="Jacob Hoffman-Andrews"><organization/></author>
+            <author initials="D." surname="McCarney" fullname="Daniel McCarney"><organization/></author>
+            <author initials="J." surname="Kasten" fullname="James Kasten"><organization/></author>
+            <date year="2019" month="March"/>
+          </front>
+        </reference>
+        <reference anchor="SCRAPI" target="https://datatracker.ietf.org/doc/draft-ietf-scitt-scrapi/">
+          <front>
+            <title>SCITT Reference APIs</title>
+            <author initials="H." surname="Birkholz" fullname="Henk Birkholz"><organization/></author>
+            <date year="2026" month="December"/>
+          </front>
+        </reference>
+        <reference anchor="C2PA" target="https://spec.c2pa.org/specifications/specifications/2.4/specs/C2PA_Specification.html">
+          <front>
+            <title>Coalition for Content Provenance and Authenticity (C2PA) Technical Specification</title>
+            <author><organization>C2PA</organization></author>
+            <date year="2026"/>
+          </front>
+        </reference>
+      </references>
+    </references>
+  </back>
+</rfc>
