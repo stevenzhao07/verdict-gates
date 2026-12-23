@@ -44,6 +44,7 @@ GATES = [
     ("quant/gate_r10_selfbite.py", "R10 self-audit"),
     ("quant/gate_too_late.py", "too-late, counterparty state"),
     ("quant/gate_undetectable_restore.py", "undetectable restore"),
+    ("quant/gate_redteam_round3.py", "clause red team, round three"),
 ]
 
 
