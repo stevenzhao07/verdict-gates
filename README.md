@@ -1,6 +1,6 @@
 # Verdict gates
 
-Sixteen checks over a small set of agent-evidence drafts. No login, no network, no
+Eighteen checks over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
@@ -9,10 +9,11 @@ third-party packages.
 The suite covers: section structure, citation discipline, point-in-time questions,
 competitor matrix, crosswalk, anchoring, field policy, closed vocabulary, examples,
 references, two questions (coverage vs sufficiency), authority before the act, and the
-crosswalk between this work and a four-value receiver adjudication, and the separation of a
-verdict into four axes.
+crosswalk between this work and a four-value receiver adjudication, the separation of a
+verdict into four axes, the three-place predicate behind "too late", and closure basis with
+restore witness.
 
-Three of the gates are new and were written after correspondents found defects in the
+Five of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -40,6 +41,16 @@ rules they check:
   of them is `incomplete` — value 1, evidence the verifier could not evaluate — which is
   precisely the value a three-value set has no room for; C2PA keeps `invalid`, `valid` and
   `trusted` apart for the same reason.
+* `quant/gate_time_order.py` — "too late" is a three-place predicate: the order of the two
+  events is established (`order_known`), the clock is not the acting system's own
+  (`clock_source`), and the counterparty's account carries the counterparty's own time.
+  Drop one and the honest answer is "ask", not "too late". Thirteen checks, eight mutants,
+  eight killed, including the case where a lost receipt is read as lateness.
+* `quant/gate_closure_basis.py` — closure has a speaker (`closure_basis`: both parties,
+  unilateral declaration, a named timeout rule) and a rollback has a witness
+  (`restore_witness`). A rollback that reached the holder, observed by anyone but the
+  holder, leaves two histories the record cannot separate, and then the only honest decision
+  is not-evaluable rather than a permission. Fourteen checks, nine mutants, nine killed.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
