@@ -1,0 +1,50 @@
+{
+ "gate": "fresh_yes_before_dispatch",
+ "cases": 8,
+ "failures": [],
+ "mutants": [
+  {
+   "mutant": "bind_nonce=False",
+   "killed": true,
+   "fails": [
+    "revoke_then_restore_system",
+    "revoke_then_restore_all_holder_outside",
+    "stale_yes_reused_after_restore",
+    "delayed_yes_from_an_earlier_attempt"
+   ]
+  },
+  {
+   "mutant": "check_nonce_matches=False",
+   "killed": true,
+   "fails": [
+    "revoke_then_restore_system",
+    "revoke_then_restore_all_holder_outside",
+    "delayed_yes_from_an_earlier_attempt"
+   ]
+  },
+  {
+   "mutant": "holder_outside_restore=False",
+   "killed": true,
+   "fails": [
+    "revoke_then_restore_all_holder_outside"
+   ]
+  },
+  {
+   "mutant": "ask_counterparty=False",
+   "killed": true,
+   "fails": [
+    "paid_then_reply_lost_then_restore"
+   ]
+  },
+  {
+   "mutant": "revocation_before_irreversible=False",
+   "killed": true,
+   "fails": [
+    "revoke_inside_window"
+   ]
+  }
+ ],
+ "mutants_killed": 5,
+ "corpus_sha256": "beb9a7bc6ed8fa78205b52ea44b2785681db192f75da24f09e4868d1ccee813d",
+ "passed": true
+}
