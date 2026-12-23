@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rfc [
+  <!ENTITY nbsp "&#160;">
+]>
+
+
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" docName="draft-zhao-agent-verdict-record-00" category="info" ipr="trust200902" submissionType="IETF" xml:lang="en" version="3" tocInclude="true">
+  <front>
+    <title abbrev="Verdict Records">Conformance Verdict Records for Agent Evidence Checks</title>
+    <seriesInfo name="Internet-Draft" value="draft-zhao-agent-verdict-record-00"/>
+    <author fullname="Xinghua Zhao" initials="X." surname="Zhao">
+      <organization>SynomosAI</organization>
+      <address>
+        <postal>
+          <city>Beijing</city>
+          <country>CN</country>
+        </postal>
+        <email>zhaoxinghua07@126.com</email>
+        <uri>https://orcid.org/0009-0001-0512-1237</uri>
+      </address>
+    </author>
+    <date year="2026" month="December" day="23"/>
+    <area>Security</area>
+    <abstract>
+      <t>A conformance report commonly records a verdict without recording what was
+      examined to reach it. When that happens, three different situations become
+      indistinguishable in the record: a check ran and passed, a check ran and failed,
+      and no check ran at all. A reader cannot tell which one the record describes,
+      and a report that cannot express "no verifier ran" cannot be distinguished from
+      a report in which verification silently failed.</t>
+      <t>This document defines a small record with two layers that are kept apart:
+      an observation layer (what was examined, at which version, over which bytes)
+      and a decision layer (the verdict). It defines a four-value vocabulary for the
+      observation layer, including two absence labels; five verdict values; eight
+      processing rules, among them the requirement that a procedure ship at least one
+      fixture that its own check reports as failing; and the rule that re-evaluation
+      after expiry, supersession or downgrade produces a new record rather than an
+      edit. It does not define an envelope, a transparency service, or a wire
+      protocol.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="intro">
+      <name>Introduction</name>
+      <t>A procedure that claims to check something produces two kinds of statement:
+      what it looked at, and what it concluded. Many reports collapse the two. The
+      collision is not cosmetic. Consider a report whose only machine-readable content
+      is a boolean "conforms". A verifier that never executed, a verifier that crashed
+      before writing its result, and a verifier that executed and found a violation
+      all produce something that a reader either reads as "no objection" or discards.
+      The middle case — the check did not run — is the dangerous one, because it looks
+      like the first.</t>
+      <t>A second failure mode is subtler and survives even when observations are
+      recorded. Two observations of the same declared input can disagree while both
+      look well-formed: for example, two digests of equal length over the same
+      artefact produced under different roots, or the same artefact observed at two
+      different versions. A record that compares only lengths, or that keeps only one
+      of the two observations, will report agreement where there is disagreement, and
+      the disagreement is exactly the signal.</t>
+      <t>A third failure mode appears over time. Approval, attestation and check
+      results are not monotonic. A policy that applied when a record was written may
+      no longer apply; a later record may supersede an earlier one; a cached result may
+      go stale. A format that treats a verdict as a property of immutable bytes forces
+      every later reader either to re-derive applicability from scratch or to inherit a
+      verdict that no longer holds.</t>
+      <t>This document addresses the three failure modes with one record and eight
+      rules. The record is deliberately small enough to be produced by a five-line
+      script and read by a human. The rules are stated so that each one can be made to
+      fail by a fixture, which is itself the subject of one of the rules.</t>
+      <t>The scope is a conformance verdict about evidence: a check that some artefact,
+      record or transcript satisfies a stated requirement. The document does not define
+      how artefacts are produced, how they are transported, or how a transparency
+      service orders them. Where a profile already defines an absence taxonomy or a
+      lifecycle, this record reuses it; <xref target="profiles"/> discusses the relationship.</t>
+    </section>
+
+    <section anchor="conventions">
+      <name>Conventions and Terminology</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+      "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+      "OPTIONAL" in this document are to be interpreted as described in BCP 14
+      <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they
+      appear in all capitals, as shown here.</t>
+      <dl newline="false" spacing="normal">
+        <dt>Procedure:</dt>
+        <dd>An executable or reproducible check that consumes bytes and produces a
+        result. A procedure is identified by an identifier and a version.</dd>
+        <dt>Observation:</dt>
+        <dd>A statement that a procedure ran, over which exact bytes, at which version
+        of the procedure and its inputs, and what it returned. An observation is not a
+        verdict.</dd>
+        <dt>Verdict:</dt>
+        <dd>The decision layer: whether the requirement under evaluation is satisfied.
+        A verdict is derived from one or more observations and from the policy that
+        selects which observations apply.</dd>
+        <dt>Absence label:</dt>
+        <dd>One of four values that state what kind of result the observation layer
+        carries, including the case where no procedure ran.</dd>
+        <dt>Fixture:</dt>
+        <dd>An input, together with the result a conforming procedure is expected to
+        return for it. A fixture whose expected result is a failure is a negative
+        control.</dd>
+        <dt>Self-failing fixture:</dt>
+        <dd>A fixture that the submitting procedure itself reports as failing, shipped
+        with the submission. It demonstrates that the procedure can fail, and shows
+        what its failure looks like in the record.</dd>
+        <dt>Sealed record:</dt>
+        <dd>A record whose bytes are fixed and addressable, so that a later evaluation
+        can be expressed as a new record that references it.</dd>
+      </dl>
+    </section>
+
+    <section anchor="record">
+      <name>Record Structure</name>
+      <t>A verdict record is a JSON object <xref target="RFC8259"/>. The members below
+      are defined; members not defined here MUST NOT be interpreted as changing the
+      meaning of the defined ones.</t>
+      <table anchor="tab-members">
+        <name>Record members</name>
+        <thead>
+          <tr><th align="left">Member</th><th align="left">Layer</th><th align="left">Content</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left">record_id</td><td align="left">record</td><td align="left">Unique identifier of this record.</td></tr>
+          <tr><td align="left">procedure</td><td align="left">observation</td><td align="left">Object: id, version, and optionally a source reference.</td></tr>
+          <tr><td align="left">input</td><td align="left">observation</td><td align="left">Object: bytes_sha256 over the exact bytes consumed, and length in octets.</td></tr>
+          <tr><td align="left">observation</td><td align="left">observation</td><td align="left">Object: source, version, bytes_sha256, status (an absence label).</td></tr>
+          <tr><td align="left">verdict</td><td align="left">decision</td><td align="left">Object: value, basis.</td></tr>
+          <tr><td align="left">supersedes</td><td align="left">history</td><td align="left">Optional: record_id of the record this one replaces.</td></tr>
+          <tr><td align="left">applicable_policy</td><td align="left">decision</td><td align="left">Optional: identifier and version of the policy that selected the applied observations, when the record can establish it.</td></tr>
+        </tbody>
+      </table>
+      <t>The separation of layers is normative, not stylistic. A record in which the
+      verdict cannot be recomputed from the observations plus the applicable policy,
+      without consulting the producer, does not satisfy this document.</t>
+    </section>
+
+    <section anchor="labels">
+      <name>Absence Labels and Precedence</name>
+      <t>The observation layer carries exactly one of four absence labels. The label
+      names the kind of result, not its polarity; polarity belongs to the verdict.</t>
+      <dl newline="false" spacing="normal">
+        <dt>measured_pass:</dt>
+        <dd>The procedure ran over the recorded bytes and its result satisfied the
+        stated requirement.</dd>
+        <dt>measured_fail:</dt>
+        <dd>The procedure ran over the recorded bytes and its result violated the
+        stated requirement.</dd>
+        <dt>not_measured:</dt>
+        <dd>The procedure exists but was not run over these bytes, or was run over
+        different bytes than those declared.</dd>
+        <dt>verifier_absent:</dt>
+        <dd>No procedure was available to run, or the party that was to run one is not
+        present in the evaluation. This label exists so that "no verifier ran" is
+        representable as a positive statement rather than as a null.</dd>
+      </dl>
+      <t>Implementations MUST NOT encode <tt>verifier_absent</tt> as the absence of a
+      member, as null, or as an empty string. The distinction between a missing member
+      and a label is the whole point of the label.</t>
+      <t>When observations conflict, the conflict is resolved in the observation layer,
+      not by voting in the decision layer:</t>
+      <ul spacing="normal">
+        <li>Two observations that declare the same input but record different
+        <tt>bytes_sha256</tt> values MUST yield the verdict <tt>inconsistent</tt>.
+        Equal length is not evidence of equal bytes, and unequal length is not
+        evidence of unequal content.</li>
+        <li><tt>inconsistent</tt> outranks <tt>pass</tt>. A record MUST NOT report
+        <tt>pass</tt> while it contains conflicting observations of its declared
+        input.</li>
+        <li>A single <tt>measured_fail</tt> at the same or higher precedence than the
+        observations supporting a <tt>pass</tt> MUST yield <tt>fail</tt>.</li>
+      </ul>
+    </section>
+
+    <section anchor="verdict">
+      <name>Verdict Values</name>
+      <t>Five values are defined for the decision layer. <tt>stale</tt> is a property
+      of a record that has been superseded or has outlived its stated validity and is
+      discussed in <xref target="nonmono"/>; it is not a verdict.</t>
+      <dl newline="false" spacing="normal">
+        <dt>pass:</dt>
+        <dd>The applicable observations support the requirement.</dd>
+        <dt>fail:</dt>
+        <dd>An applicable observation violates the requirement.</dd>
+        <dt>indeterminate:</dt>
+        <dd>The record cannot decide from its own bytes which policy or which set of
+        observations was applicable at the relevant time. This value exists so that a
+        record that is genuinely undecidable is not smoothed into <tt>pass</tt> or
+        <tt>fail</tt>.</dd>
+        <dt>inconsistent:</dt>
+        <dd>The record contains conflicting observations of its declared input, so no
+        single verdict about that input is derivable. <xref target="labels"/> requires
+        this value to outrank <tt>pass</tt>.</dd>
+        <dt>not_evaluable:</dt>
+        <dd>No applicable observation exists, for example because every relevant
+        observation carries <tt>not_measured</tt> or <tt>verifier_absent</tt>.</dd>
+      </dl>
+      <t>An implementation MUST NOT emit <tt>pass</tt> on the basis of observations
+      that are themselves <tt>verifier_absent</tt>. A submission whose checks did not
+      run is <tt>not_evaluable</tt>, and saying so is the correct outcome.</t>
+    </section>
+
+    <section anchor="rules">
+      <name>Requirements on Procedures and Records</name>
+      <t>The following requirements are normative. Each is written so that a fixture
+      can make it fail; <xref target="checklist"/> restates them as a checklist with
+      the failure each one catches.</t>
+      <section anchor="r1">
+        <name>R1 — Layers are separate</name>
+        <t>A record MUST carry the observation layer and the decision layer as separate
+        members. A format that reports only a verdict does not satisfy this document.</t>
+      </section>
+      <section anchor="r2">
+        <name>R2 — Digests are over consumed bytes</name>
+        <t><tt>bytes_sha256</tt> MUST be computed over the exact octets the procedure
+        consumed. It MUST NOT be computed over a reconstructed copy, over a decoded
+        form, or over a normalised form, unless that form is itself what the procedure
+        consumed and the record says so.</t>
+      </section>
+      <section anchor="r3">
+        <name>R3 — Absence is labelled</name>
+        <t>Every record MUST carry exactly one absence label from
+        <xref target="labels"/> for every observation it reports, and a record that
+        reports no observation MUST carry <tt>verifier_absent</tt> explicitly.</t>
+      </section>
+      <section anchor="r4">
+        <name>R4 — Pass needs a measured pass</name>
+        <t>A verdict of <tt>pass</tt> MUST be supported by at least one
+        <tt>measured_pass</tt> observation and MUST NOT coexist with a
+        <tt>measured_fail</tt> of equal or higher precedence.</t>
+      </section>
+      <section anchor="r5">
+        <name>R5 — Disagreement outranks agreement</name>
+        <t>Conflicting observations of the declared input MUST produce
+        <tt>inconsistent</tt>, and <tt>inconsistent</tt> MUST outrank <tt>pass</tt>.
+        Two digests of equal length with different values are the canonical case: an
+        implementation that agrees there is comparing lengths.</t>
+      </section>
+      <section anchor="r6">
+        <name>R6 — A procedure ships a self-failing fixture</name>
+        <t>A submission that defines a procedure MUST include at least one fixture that
+        the procedure itself reports as failing, together with the record produced for
+        it. The purpose is to demonstrate that the procedure can fail, and to fix what
+        its failure looks like, before any claim of conformance is made. A submission
+        whose fixtures all pass has not shown that its check is capable of failing.</t>
+      </section>
+      <section anchor="r7">
+        <name>R7 — Negative controls are executed, not asserted</name>
+        <t>A record that reports a negative control MUST report it as an executed
+        observation with its own <tt>bytes_sha256</tt> and version. A control that is
+        asserted in prose but not executed does not count as a control, and a record
+        MUST NOT cite one as if it had run.</t>
+      </section>
+      <section anchor="r8">
+        <name>R8 — Re-evaluation is expressed, not inherited</name>
+        <t>When an applicable policy changes, a result expires, or a later record
+        supersedes an earlier one, the earlier verdict MUST NOT be silently inherited.
+        The later evaluation MUST be a new sealed record that references the earlier one
+        through <tt>supersedes</tt>, or the earlier record MUST be marked
+        <tt>stale</tt>. Reporting the earlier verdict as current, on the ground that its
+        bytes are unchanged, does not satisfy this requirement.</t>
+      </section>
+    </section>
+
+    <section anchor="nonmono">
+      <name>Re-evaluation over Time</name>
+      <t>The case that motivates R8 is an unchanged order under a changed approval
+      policy. An order of a fixed amount is dispatched twice; its bytes are identical
+      in both runs. In the first run the policy in force permits one approval. In the
+      second run a new policy applies to pending orders and requires two approvals
+      above a threshold. The first run satisfies the approval check. The second must
+      wait for a second valid approval even though the order itself has not changed.
+      A record that cannot establish which policy applied at dispatch time should be
+      <tt>indeterminate</tt>; it should not be reported as approved, and it should not
+      be reported as denied.</t>
+      <t>Three consequences follow. First, the integrity of an approved action and the
+      sufficiency of approval under the applicable policy are different questions and
+      belong to different layers: the first is a property of bytes, the second of the
+      policy in force. Second, <tt>applicable_policy</tt> is optional precisely because
+      a record may be unable to establish it, and that inability is itself the
+      <tt>indeterminate</tt> value rather than a defect to be papered over. Third,
+      supersession is a history mechanism and does not by itself transfer authority:
+      a verifier that relies on a record with a successor must either resolve to the
+      head of the supersession chain or return <tt>indeterminate</tt>.</t>
+    </section>
+
+    <section anchor="examples">
+      <name>Examples</name>
+      <t>The examples are abbreviated to the defined members.</t>
+      <section anchor="ex-pass">
+        <name>A measured pass</name>
+        <sourcecode type="json"><![CDATA[
+{ "record_id": "ex-0001",
+  "procedure": { "id": "uibc.ledger.check", "version": "0.8.0" },
+  "input": { "bytes_sha256": "3f1c...a7", "length": 13695 },
+  "observation": { "source": "vectors/padding/cases.json",
+                   "version": "b77dd95", "bytes_sha256": "3f1c...a7",
+                   "status": "measured_pass" },
+  "verdict": { "value": "pass", "basis": "R4" } }
+]]></sourcecode>
+      </section>
+      <section anchor="ex-absent">
+        <name>No verifier ran</name>
+        <sourcecode type="json"><![CDATA[
+{ "record_id": "ex-0002",
+  "procedure": { "id": "uibc.ledger.check", "version": "0.8.0" },
+  "input": { "bytes_sha256": "9ab0...12", "length": 6736 },
+  "observation": { "source": "none", "version": "none",
+                   "bytes_sha256": "9ab0...12",
+                   "status": "verifier_absent" },
+  "verdict": { "value": "not_evaluable", "basis": "R3,R4" } }
+]]></sourcecode>
+        <t>A reader of the second record knows that nothing was established. A reader
+        of a record that omitted the observation member would not.</t>
+      </section>
+      <section anchor="ex-inconsistent">
+        <name>Equal length, different roots</name>
+        <sourcecode type="json"><![CDATA[
+{ "record_id": "ex-0003",
+  "procedure": { "id": "uibc.manifest.check", "version": "0.8.0" },
+  "input": { "bytes_sha256": "5d2e...c1", "length": 233 },
+  "observation": { "source": "submitted/manifest",
+                   "version": "as-received",
+                   "bytes_sha256": "5d2e...c1",
+                   "status": "measured_pass" },
+  "verdict": { "value": "inconsistent", "basis": "R5",
+               "conflict": { "other_bytes_sha256": "7c04...9e",
+                             "other_length": 233 } } }
+]]></sourcecode>
+        <t>Both observations are 233 octets long. One carries a carriage-return
+        convention the other does not. A record that compared lengths would report
+        agreement.</t>
+      </section>
+    </section>
+
+    <section anchor="serialization">
+      <name>Serialization</name>
+      <t>Records are serialised as UTF-8 JSON. Member order is not significant;
+      digests are over octets, not over member order. A record whose bytes are to be
+      sealed SHOULD be canonicalised according to <xref target="RFC8785"/> before
+      sealing, and the canonicalisation used SHOULD be stated in the record's
+      surrounding documentation rather than inferred by the reader.</t>
+    </section>
+
+    <section anchor="profiles">
+      <name>Relationship to Existing Work</name>
+      <t>This record is a carrier for the result of a check, not a replacement for the
+      structures that carry the checked artefact. Profiles that define an envelope,
+      an absence taxonomy, or a lifecycle keep those definitions; where a profile
+      already defines absence states, the labels in <xref target="labels"/> map onto
+      them, and a gateway between the two SHOULD state the mapping explicitly rather
+      than assume it.</t>
+      <t>The record is compatible with, and does not depend on, any particular
+      transparency service: a sealed record can be logged, timestamped, or published
+      without change to its members.</t>
+    </section>
+
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t>A record can be fabricated. Nothing in this document makes a record
+      self-authenticating; authenticity comes from the mechanism that seals or signs
+      it, and a verifier that accepts an unsigned record accepts the producer's word.
+      The separation of layers limits the damage: a fabricated verdict that is not
+      supported by its own observations is detectable by recomputation.</t>
+      <t><tt>verifier_absent</tt> is a claim by the producer. A producer that wishes
+      to hide a failing check can report <tt>verifier_absent</tt> instead of
+      <tt>measured_fail</tt>. The mitigation is external: a relying party should
+      compare the set of procedures the producer was required to run against the set
+      the record reports, and treat a required procedure that appears as
+      <tt>verifier_absent</tt> as a failure of the submission rather than of the check.</t>
+      <t>Digests bind a record to bytes only if the bytes are available to the reader.
+      A record that references bytes a stranger cannot fetch cannot be re-checked;
+      availability of the referenced bytes is a precondition for the record's value,
+      and SHOULD be treated as part of the record's publication, not as an
+      afterthought.</t>
+      <t>Replay and freshness are not addressed here beyond R8. A record carries no
+      notion of "now"; a consumer that needs one must obtain it from the mechanism
+      that sealed the record.</t>
+    </section>
+
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>This document has no IANA actions.</t>
+    </section>
+
+    <section anchor="checklist">
+      <name>Conformance Checklist</name>
+      <t>Each row states a requirement, a test that exercises it, and the failure the
+      test catches. A submission that cannot fail a row has not been tested against it.</t>
+      <table anchor="tab-checklist">
+        <name>Testable requirements</name>
+        <thead>
+          <tr><th align="left">Rule</th><th align="left">Test</th><th align="left">Fails as</th></tr>
+        </thead>
+        <tbody>
+          <tr><td align="left">R1</td><td align="left">Remove the observation member from a passing record and re-read it.</td><td align="left">Record still reports pass, or the reader cannot distinguish "passed" from "not run".</td></tr>
+          <tr><td align="left">R2</td><td align="left">Recompute the digest over a re-encoded copy of the same content.</td><td align="left">Digest matches although the consumed octets differed.</td></tr>
+          <tr><td align="left">R3</td><td align="left">Emit a record with no observation at all.</td><td align="left">Record contains a null or a missing member instead of <tt>verifier_absent</tt>.</td></tr>
+          <tr><td align="left">R4</td><td align="left">Supply only <tt>verifier_absent</tt> observations and request a verdict.</td><td align="left">Verdict is <tt>pass</tt>.</td></tr>
+          <tr><td align="left">R5</td><td align="left">Feed two digests of equal length and different values.</td><td align="left">Verdict is <tt>pass</tt>, or the conflict is resolved by length.</td></tr>
+          <tr><td align="left">R6</td><td align="left">Run the shipped fixtures; check at least one is reported failing.</td><td align="left">All fixtures pass, so the check has not been shown capable of failing.</td></tr>
+          <tr><td align="left">R7</td><td align="left">Delete the execution of a declared negative control, keeping its description.</td><td align="left">Record still cites the control as if it had run.</td></tr>
+          <tr><td align="left">R8</td><td align="left">Change the applicable policy between two evaluations of identical bytes.</td><td align="left">Second record inherits the first verdict, or edits it in place.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>Normative References</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119">
+        <front><title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author fullname="S. Bradner" initials="S." surname="Bradner"/>
+          <date year="1997" month="March"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174">
+        <front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author fullname="B. Leiba" initials="B." surname="Leiba"/>
+          <date year="2017" month="May"/>
+        </front>
+        <seriesInfo name="BCP" value="14"/>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+      <reference anchor="RFC8259" target="https://www.rfc-editor.org/info/rfc8259">
+        <front><title>The JavaScript Object Notation (JSON) Data Interchange Format</title>
+          <author fullname="T. Bray" initials="T." surname="Bray"/>
+          <date year="2017" month="December"/>
+        </front>
+        <seriesInfo name="RFC" value="8259"/>
+      </reference>
+    </references>
+    <references>
+      <name>Informative References</name>
+      <reference anchor="RFC8785" target="https://www.rfc-editor.org/info/rfc8785">
+        <front><title>JSON Canonicalization Scheme (JCS)</title>
+          <author fullname="A. Rundgren" initials="A." surname="Rundgren"/>
+          <author fullname="B. Jordan" initials="B." surname="Jordan"/>
+          <author fullname="S. Erdtman" initials="S." surname="Erdtman"/>
+          <date year="2020" month="June"/>
+        </front>
+        <seriesInfo name="RFC" value="8785"/>
+      </reference>
+    </references>
+  </back>
+</rfc>
+
