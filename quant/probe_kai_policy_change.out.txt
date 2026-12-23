@@ -1,0 +1,23 @@
+[pin] policy_change.py BFFBFADA0132E50523C765957F38D842131EAE7F478C8308B10854F22B025C83  matches pin
+[note] his file exited 0
+[base] his own harness, as published:
+       reference                        passes all 7
+       digest match is enough           caught by B, B3, D, E
+       policy at approval time          caught by B, B3
+       always the newest policy         caught by C
+       missing policy passes            caught by D
+       missing policy fails             caught by D
+       counts approvals, not people     caught by B3
+
+[Q1] pending_means_two on his 7 records: passes all 7 -> SURVIVES the published corpus
+     F = record B with amount 2000, below the 3000 threshold in his own policy table
+     reference          -> ('covered', 'sufficient')    expected ('covered', 'sufficient')  ok
+     pending means two  -> ('covered', 'insufficient')  expected ('covered', 'sufficient')  WRONG
+     one added record turns the passing reader red, reference stays green: True
+
+[Q2] record B, policies array reversed (same set, same meaning, different bytes):
+     pick=governing  original -> ('covered', 'insufficient')  reversed -> ('covered', 'sufficient')
+     pick=latest     original -> ('covered', 'insufficient')  reversed -> ('covered', 'sufficient')
+     same meaning, different verdict, i.e. array order is being read as time order: True
+
+VERDICT: both claims hold on the pinned bytes
