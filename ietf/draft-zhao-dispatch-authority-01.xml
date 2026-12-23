@@ -282,6 +282,22 @@
         counterparty's own time. Where any of the three is absent, the record MUST state
         that the question is being asked rather than that it is too late, and the person
         MUST be told that the answer is not yet known.</t>
+        <t>Irreversibility is a property of the counterparty's state, not of the acting
+        system's marker. An agent that has marked an answer used may still be able to stop a
+        queued transfer at the counterparty, in which case nothing in its own evidence
+        establishes that the step could not be undone. "Too late" therefore MUST be supported
+        by a counterparty observation that is signed, bound to this attempt and this order,
+        reporting the step as no longer cancellable, ordering strictly after the withdrawal,
+        and dated on a clock with a basis common to both records.</t>
+        <t>Where such an observation is missing, bound to another attempt or another order,
+        unsigned, simultaneous with the withdrawal, dated on clocks with no common basis, or
+        reporting the step as pending rather than irreversible, the outcome MUST be recorded
+        as not yet known. These are not degrees of lateness; they are the absence of the fact
+        the word "late" would assert.</t>
+        <t>A step that the counterparty reports as still cancellable is not too late but
+        early: the outcome MUST be that the withdrawal can still take effect, whatever the
+        acting system's own marker says, and this determination outranks the question of who
+        attested the irreversibility.</t>
         <t>Where a withdrawal is contested, the time at which it was received MUST be
         recorded from a clock the acting party does not control, for the same reason that
         lateness may not be established from its own.</t>
@@ -358,7 +374,7 @@
 
       <section anchor="r6">
         <name>R6 — Each requirement is demonstrated by a case that fails, and a mutant that kills it</name>
-        <t>An implementation MUST ship, for each of R1 to R10, at least one case that its own
+        <t>An implementation MUST ship, for each of R1 to R11, at least one case that its own
         check reports as failing when the requirement is removed. Reporting that the cases
         pass is not sufficient: a case that still passes after the mechanism it was meant
         to exercise is deleted is a case that does not test that mechanism.</t>
@@ -442,6 +458,24 @@
         it accepted one <xref target="SCRAPI"/>; a system that can forget has no such
         property, and MUST NOT describe its records as tamper-evident.</t>
       </section>
+
+      <section anchor="r11">
+        <name>R11 — A clean history cannot be read off a store that could have been rewritten</name>
+        <t>Where a restore could have removed every trace that anything was lost, the acting
+        system cannot know that it is in the world where the loss occurred, and it MUST NOT be
+        required to detect it. Detection would require the erasure to leave a note saying that
+        it erased.</t>
+        <t>What the record MUST instead satisfy is that the release path cannot be completed
+        without a value the restore cannot produce. Then the absence of that value is
+        observable without knowing why it is absent, and the system holds rather than
+        releases.</t>
+        <t>A record that reports a clean history, or reports that the two histories are
+        indistinguishable, on the strength of a store the acting party could have rewritten,
+        does not establish either proposition. The outcome MUST be recorded as not evaluable,
+        and MUST NOT be reported as an absence of restoration. Absence of evidence is the
+        shape an erasure leaves, and it is indistinguishable from the shape of a clean
+        history only to a reader who has already decided.</t>
+      </section>
     </section>
 
     <section anchor="cases">
@@ -501,6 +535,8 @@
           <tr><td>R5, R8</td><td>quant/gate_closure_basis.py</td><td>14</td><td>9, all killed</td></tr>
           <tr><td>R1 to R9, as literal passes</td><td>quant/gate_literal_compliance.py</td><td>16</td><td>12, all killed</td></tr>
           <tr><td>R1 to R10, as machinery attacks</td><td>quant/gate_redteam_round2.py</td><td>14</td><td>10, all killed</td></tr>
+          <tr><td>R3, as the six conditions for "too late"</td><td>quant/gate_too_late.py</td><td>12</td><td>8, all killed</td></tr>
+          <tr><td>R11, as the world where loss is undetectable</td><td>quant/gate_undetectable_restore.py</td><td>9</td><td>4, all killed</td></tr>
         </tbody>
       </table>
       <t>The gates are run by the authors. No outside party has executed them against this
