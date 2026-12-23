@@ -1,10 +1,42 @@
 # Verdict gates
 
-Twenty-eight checks over a small set of agent-evidence drafts. No login, no network, no
+Thirty-one gates over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
     python quant/run_all.py --full   # also print each gate's own output
+
+The gate count is the only count this README states. The assertion count differs between
+this package and the maintainer's working copy, because four checks in `redteam/cite_gate.py`
+need archives that are not distributed here and are declared as known gaps instead of being
+quietly skipped. Quote the number your own clone prints, not ours.
+
+## Changes on the night of 2026-12-23, and who found them
+
+Each of these four was a defect named by a correspondent, not by us. The name is here because
+the defect is theirs.
+
+* **Roel Schuurkes — onset vs report.** `gate_too_late.py` asked whether somebody told us the
+  step was irreversible, never *when* it became irreversible. A report at 10:04 is compatible
+  with onset at 10:01 and with onset at 10:03; the withdrawal arrived at 10:02 and those are
+  different verdicts. `TOO_LATE` now needs an onset interval (`became_irreversible`), not a
+  report time. A record carrying only the report time is `ASK`, and that retired one of our
+  own previously passing cases, which is now case R1.
+* **Roel Schuurkes — observation identity.** Replacing the cancellable observation with a
+  second copy of the irreversible one preserved the count and still returned `TOO_LATE`.
+  `gate_contradiction.py` now compares observation identities, so one observation recorded
+  twice is a defect (`one_observation_recorded_twice`) rather than two witnesses.
+* **Chris Hopley — three folds, actually three.** `pit_held_by/pit_held_by.py` listed three
+  deliberately wrong verifiers in a letter and ran one of them. All three now exist as separate
+  modes (`fold_held_to_absent`, `fold_held_to_present`, `fold_missing_to_present`) and each must
+  be caught by at least one case; a fold with no catching case is reported as unexercised.
+* **Deonté O'dell Watts — the receiver is not in the artefact.**
+  `quant/gate_receiver_authority.py` implements the falsifier he supplied: the same receipt
+  bytes given to two receivers, one with independently established successor authority and one
+  without, must not yield the same present decision. It also keeps unknown authority, a
+  demonstrated conflict, an invalid binding and an adopted producer decision as four different
+  findings, and refuses a stated final reliance that does not carry the four recomputable
+  columns.
 
 The suite covers: section structure, citation discipline, point-in-time questions,
 competitor matrix, crosswalk, anchoring, field policy, closed vocabulary, examples,
