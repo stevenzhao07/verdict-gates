@@ -24,9 +24,9 @@
   {
    "gate": "gate_contradiction.py",
    "exit": 0,
-   "cases": 8,
-   "rules": 5,
-   "mutants_attempted": 5,
+   "cases": 10,
+   "rules": 6,
+   "mutants_attempted": 6,
    "negative_control": true,
    "un_attempted_rules": [],
    "positive_outcome_expected": false
@@ -92,6 +92,16 @@
    "positive_outcome_expected": false
   },
   {
+   "gate": "gate_receiver_authority.py",
+   "exit": 0,
+   "cases": 10,
+   "rules": 6,
+   "mutants_attempted": 6,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
    "gate": "gate_redteam_round2.py",
    "exit": 0,
    "cases": 14,
@@ -134,9 +144,9 @@
   {
    "gate": "gate_too_late.py",
    "exit": 0,
-   "cases": 12,
-   "rules": 9,
-   "mutants_attempted": 9,
+   "cases": 17,
+   "rules": 12,
+   "mutants_attempted": 12,
    "negative_control": true,
    "un_attempted_rules": [],
    "positive_outcome_expected": false
@@ -192,6 +202,7 @@
   "gate_half_clean.py",
   "gate_literal_compliance.py",
   "gate_r10_selfbite.py",
+  "gate_receiver_authority.py",
   "gate_redteam_round2.py",
   "gate_redteam_round3.py",
   "gate_time_order.py",
