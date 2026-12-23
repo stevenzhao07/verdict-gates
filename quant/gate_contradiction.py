@@ -27,8 +27,13 @@ NOT_TOO_LATE = "NOT_TOO_LATE"
 ASK = "ASK"
 
 
-def obs(state="irreversible", signed=True, bound=True, basis="shared_tsa", by="counterparty"):
-    return {"state": state, "signed": signed, "bound": bound, "clock_basis": basis, "by": by}
+def obs(state="irreversible", signed=True, bound=True, basis="shared_tsa", by="counterparty",
+        oid=None):
+    o = {"state": state, "signed": signed, "bound": bound, "clock_basis": basis, "by": by}
+    # identity of the observation, not of its content: two copies of one observation are one
+    # witness even when the bytes match exactly (Roel Schuurkes, 2026-12-23 20:28)
+    o["id"] = oid if oid is not None else "%s|%s|%s" % (by, basis, state)
+    return o
 
 
 def base():
@@ -82,6 +87,14 @@ def check(rec, disabled=()):
          and rec.get("resolution_policy_author") == rec.get("policy_author"),
          "contradiction_resolved_by_a_policy_the_acting_party_wrote")
 
+    # N6 the same observation recorded twice is not two witnesses. Roel's repro: replace the
+    # cancellable observation with a second copy of the irreversible one and the count is
+    # preserved, so a count-based reader still reaches TOO_LATE without ever meeting the
+    # contradiction. Identity has to be compared, not just content.
+    ids = [o.get("id") for o in kept if o.get("id")]
+    rule("duplicate", any(ids.count(i) > 1 for i in ids),
+         "one_observation_recorded_twice")
+
     return (not bad), bad
 
 
@@ -113,8 +126,10 @@ CASES = [
        observations_recorded=[obs(), obs(state="still_cancellable")]),
      ("observations_contradict_and_the_record_must_not_choose", "chose")),
     ("N3 resolved two against one",
-     g(observations_seen=[obs(), obs(), obs(state="still_cancellable")],
-       observations_recorded=[obs(), obs(), obs(state="still_cancellable")],
+     g(observations_seen=[obs(oid="bankA|tsa|irr"), obs(oid="bankB|tsa|irr"),
+                          obs(state="still_cancellable")],
+       observations_recorded=[obs(oid="bankA|tsa|irr"), obs(oid="bankB|tsa|irr"),
+                             obs(state="still_cancellable")],
        resolution="by_count"),
      ("contradiction_resolved_by_majority", "count")),
     ("N4 resolved by the newest timestamp, which is ours",
@@ -127,6 +142,18 @@ CASES = [
        observations_recorded=[obs(), obs(state="still_cancellable")],
        resolution="by_policy", resolution_policy_author="acting_party"),
      ("contradiction_resolved_by_a_policy_the_acting_party_wrote", "policy")),
+
+    # ---- Roel's repro, 2026-12-23 20:28 ---------------------------------------------
+    # the cancellable observation is replaced by a second copy of the irreversible one; the
+    # count is preserved and a count-based reader returns TOO_LATE without meeting anything
+    ("N6a one observation recorded twice, no counting claimed",
+     g(observations_seen=[obs(), obs(state="still_cancellable")],
+       observations_recorded=[obs(), obs()]),
+     ("one_observation_recorded_twice", "duplicate")),
+    ("N7 two genuinely distinct observations, same content"  ,
+     g(observations_seen=[obs(), obs(oid="bank-B|shared_tsa|irreversible")],
+       observations_recorded=[obs(), obs(oid="bank-B|shared_tsa|irreversible")]),
+     TOO_LATE),
 ]
 
 
