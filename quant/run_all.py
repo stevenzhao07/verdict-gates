@@ -52,6 +52,8 @@ GATES = [
     # the only gate here whose correct answers are releases: a safety suite that can only
     # say no has no way to notice that it says no about everything
     ("quant/gate_release_liveness.py", "release liveness, the other direction"),
+    # the same bytes do not license the same present decision (Deonte's falsifier)
+    ("quant/gate_receiver_authority.py", "receiver authority is not in the artefact"),
 ]
 
 
