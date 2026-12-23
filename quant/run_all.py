@@ -40,6 +40,8 @@ GATES = [
     ("quant/gate_closure_basis.py", "closure basis and restore witness"),
     ("quant/gate_literal_compliance.py", "literal-compliance red team"),
     ("quant/gate_redteam_round2.py", "machinery red team"),
+    ("quant/gate_half_clean.py", "half-clean family"),
+    ("quant/gate_r10_selfbite.py", "R10 self-audit"),
 ]
 
 
