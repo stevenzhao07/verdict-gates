@@ -1,6 +1,6 @@
 # Verdict gates
 
-Twenty-seven checks over a small set of agent-evidence drafts. No login, no network, no
+Twenty-eight checks over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
@@ -13,7 +13,7 @@ crosswalk between this work and a four-value receiver adjudication, the separati
 verdict into four axes, the three-place predicate behind "too late", and closure basis with
 restore witness.
 
-Fourteen of the gates are new and were written after correspondents found defects in the
+Fifteen of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -107,6 +107,12 @@ rules they check:
   inventory may not erase an effect already seen. Completeness must be claimed with its
   coverage; without that, "the inventory is complete" is an adjective and every omitted effect
   disappears. Six checks, four mutants, four killed.
+* `quant/gate_contradiction.py` — once the record can hold a set of counterparty observations,
+  every cheap way to turn a disagreement into a decision gets tried in order: keep only the
+  convenient observation; record the conflict as a decision; resolve by count, as if observations
+  were votes; resolve by recency when the newest clock is ours; resolve because one source is
+  authoritative under a policy we wrote. None of the five is a resolution. Eight checks, five
+  mutants, five killed.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
