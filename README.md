@@ -1,0 +1,37 @@
+# Verdict gates
+
+Fifteen checks over a small set of agent-evidence drafts. No login, no network, no
+third-party packages.
+
+    python quant/run_all.py          # one line per gate, one verdict, one receipt
+    python quant/run_all.py --full   # also print each gate's own output
+
+The suite covers: section structure, citation discipline, point-in-time questions,
+competitor matrix, crosswalk, anchoring, field policy, closed vocabulary, examples,
+references, two questions (coverage vs sufficiency), authority before the act, and the
+crosswalk between this work and a four-value receiver adjudication.
+
+Two of the gates are new and were written after correspondents found defects in the
+rules they check:
+
+* `quant/gate_two_questions.py` — a result answers one question, and its comparison
+  domain is closed over the policy's dependencies. Eight cases, four of them negative
+  controls (a domain that omits a dependency; a value from the other question family; one
+  field holding two answers; an absent `answers` field). A companion script,
+  `quant/mutate_two_questions.py`, deletes each mechanism in turn and requires the gate to
+  go red; four mutants, four killed.
+* `quant/gate_fresh_yes.py` — authority before the act: the answer is obtained during the
+  attempt and bound to it, the holder is outside the acting system's restore, a withdrawal
+  wins until the irreversible step, the counterparty is asked before a non-idempotent act,
+  and indistinguishability means hold and record undecided rather than act. Six cases,
+  four mutants, all killed.
+* `quant/gate_vocab_crosswalk.py` — the four-value receiver adjudication used in one of
+  our own projects mapped onto these results: `covers + insufficient` is a refusal,
+  `cannot_decide` is not permission, and `stale` is not folded into `not evaluable`.
+
+Known gaps: two, both documented shortfalls of already-posted revisions rather than new
+defects. They are printed and do not make the run red.
+
+This is a self-run suite. It is not a conformance suite, not a certification, and no third
+party has executed it against this repository. Where a case is expected to fail, it is
+because the rule is meant to reject it, not because the implementation disagrees.
