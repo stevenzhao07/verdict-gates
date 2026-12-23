@@ -1,6 +1,6 @@
 # Verdict gates
 
-Twenty checks over a small set of agent-evidence drafts. No login, no network, no
+Twenty-two checks over a small set of agent-evidence drafts. No login, no network, no
 third-party packages.
 
     python quant/run_all.py          # one line per gate, one verdict, one receipt
@@ -13,7 +13,7 @@ crosswalk between this work and a four-value receiver adjudication, the separati
 verdict into four axes, the three-place predicate behind "too late", and closure basis with
 restore witness.
 
-Seven of the gates are new and were written after correspondents found defects in the
+Nine of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -66,6 +66,16 @@ rules they check:
   only copy of a contested record inside the accused's delete authority; a withdrawal landing
   between the used-marking and the step; mutants cut from a model rather than the artifact.
   Fourteen checks, ten mutants, ten killed.
+* `quant/gate_half_clean.py` — one defect per record, everything else immaculate, and the
+  rejection must name that defect and only that defect. Eighteen checks: ten single-defect,
+  eight near-miss (a self clock with nothing contested; a counterparty store remembering
+  consumption; exactly one copy outside the accused). Ten mutants, ten killed. This is the
+  gate that stops "reject everything" from being mistaken for rigour.
+* `quant/gate_r10_selfbite.py` — R10 aimed at this package first. Four of our own artifacts
+  are audited as they stand on 2026-12-23, and all four fail: every copy lives in a store the
+  operator can delete, and none carries an anchor the operator cannot withdraw. The self-audit
+  is printed in the output, not softened: 0 of 4 conform. The passing case is the shape a fix
+  must have, not a claim that the fix exists. Nine checks, five mutants, five killed.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
