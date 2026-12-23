@@ -12,7 +12,7 @@ references, two questions (coverage vs sufficiency), authority before the act, a
 crosswalk between this work and a four-value receiver adjudication, and the separation of a
 verdict into four axes.
 
-Two of the gates are new and were written after correspondents found defects in the
+Three of the gates are new and were written after correspondents found defects in the
 rules they check:
 
 * `quant/gate_two_questions.py` — a result answers one question, and its comparison
@@ -30,6 +30,16 @@ rules they check:
 * `quant/gate_vocab_crosswalk.py` — the four-value receiver adjudication used in one of
   our own projects mapped onto these results: `covers + insufficient` is a refusal,
   `cannot_decide` is not permission, and `stale` is not folded into `not evaluable`.
+* `quant/gate_verdict_axes.py` — a decision is not a place to keep the strength of the
+  evidence, the provenance of the authority, or whether the store could have been rolled
+  back. Four axes, each single-valued: `decision`, `evidence_tier` (E0-E4, who produced
+  it), `authority` (whose answer, and from which attempt), `restore_scope`. Fifteen checks,
+  nine mutants, nine killed; every negative case is a defect earlier correspondents argued
+  in prose, now impossible to state as a passing record. That the decision itself has four
+  values follows the field: RATS/AR4SI partitions its claim space into five tiers and one
+  of them is `incomplete` — value 1, evidence the verifier could not evaluate — which is
+  precisely the value a three-value set has no room for; C2PA keeps `invalid`, `valid` and
+  `trusted` apart for the same reason.
 
 Known gaps: two, both documented shortfalls of already-posted revisions rather than new
 defects. They are printed and do not make the run red.
