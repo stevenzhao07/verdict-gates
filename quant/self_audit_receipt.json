@@ -1,0 +1,203 @@
+{
+ "gate": "self_audit",
+ "gates": [
+  {
+   "gate": "gate_binding.py",
+   "exit": 0,
+   "cases": 7,
+   "rules": 6,
+   "mutants_attempted": 6,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": true
+  },
+  {
+   "gate": "gate_closure_basis.py",
+   "exit": 0,
+   "cases": 14,
+   "rules": 0,
+   "mutants_attempted": 8,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_contradiction.py",
+   "exit": 0,
+   "cases": 8,
+   "rules": 5,
+   "mutants_attempted": 5,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_effect_memory.py",
+   "exit": 0,
+   "cases": 6,
+   "rules": 4,
+   "mutants_attempted": 4,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_evidence_separation.py",
+   "exit": 0,
+   "cases": 0,
+   "rules": 12,
+   "mutants_attempted": 12,
+   "negative_control": false,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_fresh_yes.py",
+   "exit": 0,
+   "cases": 8,
+   "rules": 0,
+   "mutants_attempted": 0,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_half_clean.py",
+   "exit": 0,
+   "cases": 0,
+   "rules": 0,
+   "mutants_attempted": 10,
+   "negative_control": false,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_literal_compliance.py",
+   "exit": 0,
+   "cases": 16,
+   "rules": 12,
+   "mutants_attempted": 12,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_r10_selfbite.py",
+   "exit": 0,
+   "cases": 9,
+   "rules": 5,
+   "mutants_attempted": 5,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_redteam_round2.py",
+   "exit": 0,
+   "cases": 14,
+   "rules": 10,
+   "mutants_attempted": 10,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_redteam_round3.py",
+   "exit": 0,
+   "cases": 13,
+   "rules": 10,
+   "mutants_attempted": 10,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_release_liveness.py",
+   "exit": 0,
+   "cases": 7,
+   "rules": 5,
+   "mutants_attempted": 5,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": true
+  },
+  {
+   "gate": "gate_time_order.py",
+   "exit": 0,
+   "cases": 13,
+   "rules": 0,
+   "mutants_attempted": 6,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_too_late.py",
+   "exit": 0,
+   "cases": 12,
+   "rules": 9,
+   "mutants_attempted": 9,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_two_questions.py",
+   "exit": 0,
+   "cases": 8,
+   "rules": 0,
+   "mutants_attempted": 0,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_undetectable_restore.py",
+   "exit": 0,
+   "cases": 13,
+   "rules": 6,
+   "mutants_attempted": 6,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": true
+  },
+  {
+   "gate": "gate_verdict_axes.py",
+   "exit": 0,
+   "cases": 15,
+   "rules": 0,
+   "mutants_attempted": 9,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": false
+  },
+  {
+   "gate": "gate_vocab_crosswalk.py",
+   "exit": 0,
+   "cases": 8,
+   "rules": 0,
+   "mutants_attempted": 0,
+   "negative_control": true,
+   "un_attempted_rules": [],
+   "positive_outcome_expected": true
+  }
+ ],
+ "failures": [],
+ "no_positive_outcome": [
+  "gate_closure_basis.py",
+  "gate_contradiction.py",
+  "gate_effect_memory.py",
+  "gate_evidence_separation.py",
+  "gate_fresh_yes.py",
+  "gate_half_clean.py",
+  "gate_literal_compliance.py",
+  "gate_r10_selfbite.py",
+  "gate_redteam_round2.py",
+  "gate_redteam_round3.py",
+  "gate_time_order.py",
+  "gate_too_late.py",
+  "gate_two_questions.py",
+  "gate_verdict_axes.py"
+ ],
+ "passed": true
+}
