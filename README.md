@@ -6,7 +6,7 @@ third-party packages.
     python quant/run_all.py          # one line per gate, one verdict, one receipt
     python quant/run_all.py --full   # also print each gate's own output
 
-Expected result on a clean clone: `15 gates, 248 assertions, 6 documented known gaps,
+Expected result on a clean clone: `15 gates, 250 assertions, 6 documented known gaps,
 VERDICT ALL GREEN`, in about two seconds. The checkout has to be fresh: the suite reads
 files by path, and a stale copy will disagree with the drafts it is supposed to measure.
 
@@ -27,9 +27,14 @@ Three of the gates were written after correspondents found defects in the rules 
 * `quant/gate_fresh_yes.py` — authority before the act: the answer is obtained during the
   attempt and bound to it, the holder is outside the acting system's restore, a withdrawal
   wins until the irreversible step, the counterparty is asked before a non-idempotent act,
-  and indistinguishability means hold and record *undecided* rather than act. Six cases,
-  four mutants, all killed. The first version had five cases, and with those five one
-  mutant survived — deleting the nonce binding. That survival is why the sixth case exists.
+  and indistinguishability means hold and record *undecided* rather than act. Eight cases,
+  five mutants, all killed. Two of the cases exist because earlier versions were wrong:
+  with five cases one mutant survived — deleting the nonce binding — and after a
+  correspondent ran that six-case version, a second defect showed up: the gate compared the
+  *presence* of a question in the answer, not the question itself, so a delayed yes from the
+  previous attempt passed. Cases 7 and 8 are those two, and `held_no_fresh_yes` is kept
+  apart from `held_undecided` because a refusal and an undecidable both leave the money
+  where it is and are not the same finding.
 * `quant/gate_vocab_crosswalk.py` — the four-value receiver adjudication used in one of our
   own projects mapped onto these results: `covers + insufficient` is a refusal,
   `cannot_decide` is not permission, and `stale` is not folded into *not evaluable*. It
@@ -74,9 +79,9 @@ below was requested anonymously and returned 200 before it was written here.
   [lifecycle closure records](https://datatracker.ietf.org/doc/draft-zhao-lifecycle-closure-records/),
   [agent evidence profile](https://datatracker.ietf.org/doc/draft-zhao-agent-evidence-profile/).
 
-* [authority to dispatch](https://datatracker.ietf.org/doc/draft-zhao-dispatch-authority/00/)
-  — established before the act, not recovered after it. Posted 2026-12-23; the repository
-  above is listed on that draft's page as its submission resource.
+One more draft — on authority to dispatch being established before the act rather than
+recovered after it — is not listed here because it is not posted yet. It gets a line when
+it has a Datatracker page, not before.
 
 ## If a gate is wrong
 
