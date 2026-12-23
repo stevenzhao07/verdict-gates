@@ -302,6 +302,13 @@
         reporting the step as pending rather than irreversible, the outcome MUST be recorded
         as not yet known. These are not degrees of lateness; they are the absence of the fact
         the word "late" would assert.</t>
+        <t>Where more than one counterparty observation exists, the record MUST keep all of
+        them, including the ones that disagree. A contradiction among them is undecided and
+        MUST NOT be resolved by the number of observations, by which one is more recent, or by
+        a policy the acting party wrote; each of those turns a disagreement between two parties
+        into a decision by one of them. An observation that existed and is absent from the
+        record is a worse defect than the contradiction it hides, because the omission is what
+        makes the record look single-sourced.</t>
         <t>A step that the counterparty reports as still cancellable is not too late but
         early: the outcome MUST be that the withdrawal can still take effect, whatever the
         acting system's own marker says, and this determination outranks the question of who
@@ -546,6 +553,7 @@
           <tr><td>R3, as the six conditions for "too late"</td><td>quant/gate_too_late.py</td><td>12</td><td>8, all killed</td></tr>
           <tr><td>R11, as the world where loss is undetectable</td><td>quant/gate_undetectable_restore.py</td><td>9</td><td>4, all killed</td></tr>
           <tr><td>R1, as binding to order, scope, digest and attempt</td><td>quant/gate_binding.py</td><td>7</td><td>6, all killed</td></tr>
+          <tr><td>R3, as a set of observations that disagree</td><td>quant/gate_contradiction.py</td><td>8</td><td>5, all killed</td></tr>
           <tr><td>effects after dispatch: memory and completeness</td><td>quant/gate_effect_memory.py</td><td>6</td><td>4, all killed</td></tr>
         </tbody>
       </table>
